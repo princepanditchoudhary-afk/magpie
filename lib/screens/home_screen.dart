@@ -5,6 +5,7 @@ import '../core/app_text.dart';
 import '../widgets/card_stack.dart';
 import '../widgets/quick_actions.dart';
 import '../widgets/expense_tile.dart';
+import '../models/wallet_models.dart';
 import '../widgets/add_card_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -46,50 +47,45 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   static const _expenses = [
-    ExpenseCategory(
-      icon: Icons.local_grocery_store_rounded,
-      color: Color(0xFF5B3FD9),
-      bgColor: Color(0xFFEFEBFF),
+    ExpenseItem(
+      id: 'grocery_grocery_store',
+      iconKey: 'grocery',
       title: 'Grocery Store',
       subtitle: 'Nov 29 · 10:14 AM',
-      amount: '\$84.50',
-      isDebit: true,
+      amount: 84.50,
+      type: ExpenseType.expense,
     ),
-    ExpenseCategory(
-      icon: Icons.restaurant_rounded,
-      color: Color(0xFFC77A1F),
-      bgColor: Color(0xFFFFF4E5),
+    ExpenseItem(
+      id: 'food_the_pasta_club',
+      iconKey: 'food',
       title: 'The Pasta Club',
       subtitle: 'Nov 28 · 8:32 PM',
-      amount: '\$36.00',
-      isDebit: true,
+      amount: 36.00,
+      type: ExpenseType.expense,
     ),
-    ExpenseCategory(
-      icon: Icons.local_taxi_rounded,
-      color: Color(0xFF1F7A6B),
-      bgColor: Color(0xFFE5F5F3),
+    ExpenseItem(
+      id: 'transport_uber_ride',
+      iconKey: 'transport',
       title: 'Uber Ride',
       subtitle: 'Nov 28 · 6:15 PM',
-      amount: '\$14.20',
-      isDebit: true,
+      amount: 14.20,
+      type: ExpenseType.expense,
     ),
-    ExpenseCategory(
-      icon: Icons.arrow_downward_rounded,
-      color: Color(0xFF34C759),
-      bgColor: Color(0xFFE8F9ED),
+    ExpenseItem(
+      id: 'income_salary_credit',
+      iconKey: 'income',
       title: 'Salary Credit',
       subtitle: 'Nov 27 · 9:00 AM',
-      amount: '\$5,200.00',
-      isDebit: false,
+      amount: 5200.00,
+      type: ExpenseType.income,
     ),
-    ExpenseCategory(
-      icon: Icons.movie_filter_rounded,
-      color: Color(0xFFFF3B30),
-      bgColor: Color(0xFFFFECEB),
+    ExpenseItem(
+      id: 'media_netflix__monthly',
+      iconKey: 'media',
       title: 'Netflix · Monthly',
       subtitle: 'Nov 26 · 12:00 AM',
-      amount: '\$15.99',
-      isDebit: true,
+      amount: 15.99,
+      type: ExpenseType.expense,
     ),
   ];
 
@@ -144,11 +140,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 28),
                     CardStack(cards: _mutableCards, onAddCard: _openAddCard),
                     const SizedBox(height: 32),
-                    const QuickActions(),
+                    QuickActions(
+                      onSend: () => HapticFeedback.selectionClick(),
+                      onRequest: () => HapticFeedback.selectionClick(),
+                      onTopUp: () => HapticFeedback.selectionClick(),
+                      onMore: () => HapticFeedback.selectionClick(),
+                    ),
                     const SizedBox(height: 32),
                     _buildExpensesHeader(),
                     const SizedBox(height: 14),
-                    ..._expenses.map((e) => ExpenseTile(expense: e)),
+                    ..._expenses.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final expense = entry.value;
+                      return ExpenseTile(
+                        expense: expense,
+                        index: index,
+                        onDismissed: () {},
+                        onTap: () => HapticFeedback.selectionClick(),
+                      );
+                    }),
                     const SizedBox(height: 32),
                   ]),
                 ),
