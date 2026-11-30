@@ -1,10 +1,13 @@
-name: VORTX CI — Build & Analyze
+name: VORTX APK Build
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
-    branches: ["**"]
+    branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -12,70 +15,84 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v5
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
-          distribution: "temurin"
-          java-version: "17"
+          distribution: temurin
+          java-version: '17'
 
-      - name: Set up Flutter (stable)
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: "stable"
+          channel: stable
           cache: true
 
-      - name: Generate Android and iOS platform files if missing
+      - name: Generate platform files if missing
         run: |
-          if [ ! -d "android" ] || [ ! -d "ios" ]; then
-            had_test=0
-            [ -d "test" ] && had_test=1
+          if [ ! -d android ]; then
             flutter create --platforms=android,ios --no-pub .
-            if [ "$had_test" -eq 0 ]; then
-              rm -rf test
-            fi
           fi
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Analyze code
+      - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Install rsvg-convert and generate launcher icon PNG
+      - name: Generate logo PNG files
         run: |
-          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
           rsvg-convert -w 1024 -h 1024 assets/logo/logo.svg -o assets/logo/icon.png
           rsvg-convert -w 1024 -h 1024 assets/logo/logo_fg.svg -o assets/logo/icon_fg.png
+          test -s assets/logo/icon.png
+          test -s assets/logo/icon_fg.png
+          file assets/logo/icon.png assets/logo/icon_fg.png
 
       - name: Generate launcher icons
-        run: dart run flutter_launcher_icons
+        run: |
+          dart run flutter_launcher_icons
+          find android/app/src/main/res -type f -name '*.png' | sort
 
-      - name: Patch Android and iOS app labels
+      - name: Set app name
         run: |
           sed -i 's/android:label="[^"]*"/android:label="VORTX"/' android/app/src/main/AndroidManifest.xml
-          sed -i '/<key>CFBundleDisplayName<\/key>/{n;s/<string>[^<]*<\/string>/<string>VORTX<\/string>/}' ios/Runner/Info.plist
-          sed -i '/<key>CFBundleName<\/key>/{n;s/<string>[^<]*<\/string>/<string>VORTX<\/string>/}' ios/Runner/Info.plist
 
-      - name: Make native launch screen dark
+      - name: Configure biometrics
         run: |
-          find android/app/src/main/res -name launch_background.xml -exec sed -i -e 's|@android:color/white|@android:color/black|g' -e 's|?android:colorBackground|@android:color/black|g' {} +
-
-      - name: Patch for biometrics and secure storage
-        run: |
-          grep -q USE_BIOMETRIC android/app/src/main/AndroidManifest.xml || sed -i '0,/<application/s|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          grep -q USE_BIOMETRIC android/app/src/main/AndroidManifest.xml || \
+            sed -i '0,/<application/s|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           find android/app/src/main -name 'MainActivity.*' -exec sed -i 's/FlutterActivity/FlutterFragmentActivity/g' {} +
-          find android/app -maxdepth 1 -name 'build.gradle*' -exec sed -i -e 's/minSdk = flutter.minSdkVersion/minSdk = 23/' -e 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' {} +
-          grep -q NSFaceIDUsageDescription ios/Runner/Info.plist || sed -i '0,/<dict>/s|<dict>|<dict>\n\t<key>NSFaceIDUsageDescription</key>\n\t<string>Unlock VORTX with Face ID</string>|' ios/Runner/Info.plist
+          find android/app -maxdepth 1 -name 'build.gradle*' -exec sed -i \
+            -e 's/minSdk = flutter.minSdkVersion/minSdk = 23/' \
+            -e 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' {} +
 
-      - name: Build debug APK
+      - name: Build APK
         run: flutter build apk --debug
 
+      - name: Verify APK
+        run: |
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+          ls -lh build/app/outputs/flutter-apk/app-debug.apk
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk
+
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
-          name: vortx-debug-apk
+          name: VORTX-APK
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14
+
+      - name: Publish direct APK download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: VORTX APK Build ${{ github.run_number }}
+          files: build/app/outputs/flutter-apk/app-debug.apk
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
