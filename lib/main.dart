@@ -3,7 +3,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'core/app_colors.dart';
 import 'screens/splash_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await GoogleFonts.pendingFonts([
+      GoogleFonts.inter(),
+      GoogleFonts.inter(fontWeight: FontWeight.w500),
+      GoogleFonts.inter(fontWeight: FontWeight.w600),
+      GoogleFonts.inter(fontWeight: FontWeight.w700),
+    ]).timeout(const Duration(seconds: 3));
+  } catch (_) {}
   runApp(const MagpieApp());
 }
 

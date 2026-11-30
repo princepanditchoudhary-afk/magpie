@@ -8,6 +8,8 @@ import '../widgets/expense_tile.dart';
 import '../models/wallet_models.dart';
 import '../widgets/add_card_sheet.dart';
 import '../widgets/edit_card_sheet.dart';
+import '../models/transaction_models.dart';
+import 'all_transactions_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -47,60 +49,45 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
-  static const _expenses = [
-    ExpenseItem(
-      id: 'grocery_grocery_store',
-      iconKey: 'grocery',
-      title: 'Grocery Store',
-      subtitle: 'Nov 29 · 10:14 AM',
-      amount: 84.50,
-      type: ExpenseType.expense,
-    ),
-    ExpenseItem(
-      id: 'food_the_pasta_club',
-      iconKey: 'food',
-      title: 'The Pasta Club',
-      subtitle: 'Nov 28 · 8:32 PM',
-      amount: 36.00,
-      type: ExpenseType.expense,
-    ),
-    ExpenseItem(
-      id: 'transport_uber_ride',
-      iconKey: 'transport',
-      title: 'Uber Ride',
-      subtitle: 'Nov 28 · 6:15 PM',
-      amount: 14.20,
-      type: ExpenseType.expense,
-    ),
-    ExpenseItem(
-      id: 'income_salary_credit',
-      iconKey: 'income',
-      title: 'Salary Credit',
-      subtitle: 'Nov 27 · 9:00 AM',
-      amount: 5200.00,
-      type: ExpenseType.income,
-    ),
-    ExpenseItem(
-      id: 'media_netflix__monthly',
-      iconKey: 'media',
-      title: 'Netflix · Monthly',
-      subtitle: 'Nov 26 · 12:00 AM',
-      amount: 15.99,
-      type: ExpenseType.expense,
-    ),
-  ];
 
   late List<WalletCard> _mutableCards;
+  late List<Txn> _txns;
+
+  void _openAllTransactions() {
+    HapticFeedback.selectionClick();
+    AllTransactionsScreen.open(
+      context,
+      txns: _txns,
+      cards: _mutableCards,
+      onChanged: (updated) => setState(() => _txns = updated),
+    );
+  }
+
+  void _openTxnDetail(Txn txn) {
+    HapticFeedback.selectionClick();
+    showTxnDetailSheet(
+      context,
+      txn: txn,
+      cards: _mutableCards,
+      onChanged: (updated) => setState(() {
+        final i = _txns.indexWhere((t) => t.id == updated.id);
+        if (i != -1) _txns[i] = updated;
+      }),
+      onDelete: (id) => setState(() => _txns.removeWhere((t) => t.id == id)),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     _mutableCards = List.from(_cards);
+    _txns = List.of(kSampleTxns);
   }
 
   void _openAddCard() {
     HapticFeedback.lightImpact();
     showModalBottomSheet(
+      sheetAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 380), reverseDuration: Duration(milliseconds: 260), curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic),
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -141,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openEditCard(WalletCard card) {
     HapticFeedback.lightImpact();
     showModalBottomSheet(
+      sheetAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 380), reverseDuration: Duration(milliseconds: 260), curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic),
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -197,14 +185,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 32),
                     _buildExpensesHeader(),
                     const SizedBox(height: 14),
-                    ..._expenses.asMap().entries.map((entry) {
+                    ..._txns.take(5).toList().asMap().entries.map((entry) {
                       final index = entry.key;
-                      final expense = entry.value;
+                      final expense = entry.value.toExpense();
                       return ExpenseTile(
                         expense: expense,
                         index: index,
-                        onDismissed: () {},
-                        onTap: () => HapticFeedback.selectionClick(),
+                        onDismissed: () => setState(() => _txns.removeWhere((t) => t.id == entry.value.id)),
+                        onTap: () => _openTxnDetail(entry.value),
                       );
                     }),
                     const SizedBox(height: 32),
@@ -288,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Text('Manage Expenses', style: AppText.titleSmall()),
         GestureDetector(
-          onTap: () => HapticFeedback.selectionClick(),
+          onTap: _openAllTransactions,
           child: Text(
             'View All',
             style: AppText.caption(color: AppColors.purple).copyWith(fontWeight: FontWeight.w600),

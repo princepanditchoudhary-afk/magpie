@@ -56,7 +56,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
 
   bool get _hasValidExpiry => isValidExpiry(_expiryCtrl.text);
 
-  bool get _hasValidCvv => _cvvCtrl.text.length == _brandSpec.cvvLength;
+  bool get _hasValidCvv => _cvvCtrl.text.length >= 3 && _cvvCtrl.text.length <= _brandSpec.cvvLength;
 
   bool get _hasValidHolder => _holderCtrl.text.trim().isNotEmpty;
 
@@ -220,7 +220,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _FieldLabel(label: 'CVV (${spec.cvvLength} digits)'),
+                      _FieldLabel(label: 'CVV (${spec.cvvLength == 4 ? '3-4' : '3'} digits)'),
                       const SizedBox(height: 8),
                       _StyledField(
                         controller: _cvvCtrl,
