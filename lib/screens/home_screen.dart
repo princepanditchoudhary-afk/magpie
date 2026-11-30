@@ -11,6 +11,7 @@ import '../widgets/edit_card_sheet.dart';
 import '../models/transaction_models.dart';
 import 'all_transactions_screen.dart';
 import 'settings_screen.dart';
+import '../widgets/quick_action_sheets.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -112,6 +113,84 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
+  void _recordQuickTxn(QuickTxnResult r) {
+    setState(() {
+      _txns.insert(0, r.txn);
+      final id = r.cardId;
+      if (id != null && r.balanceDelta != 0) {
+        final i = _mutableCards.indexWhere((c) => c.id == id);
+        if (i != -1) {
+          _mutableCards[i] = _mutableCards[i]
+              .copyWith(balance: _mutableCards[i].balance + r.balanceDelta);
+        }
+      }
+    });
+    HapticFeedback.mediumImpact();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(r.message),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.textPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ));
+  }
+
+  void _openSend() {
+    HapticFeedback.selectionClick();
+    showSendMoneySheet(context,
+        cards: List.of(_mutableCards), onDone: _recordQuickTxn);
+  }
+
+  void _openRequest() {
+    HapticFeedback.selectionClick();
+    showRequestMoneySheet(context,
+        cards: List.of(_mutableCards), onDone: _recordQuickTxn);
+  }
+
+  void _openTopUp() {
+    HapticFeedback.selectionClick();
+    showTopUpSheet(context,
+        cards: List.of(_mutableCards), onDone: _recordQuickTxn);
+  }
+
+  void _openMore() {
+    HapticFeedback.selectionClick();
+    showMoreActionsSheet(
+      context,
+      onAddExpense: () => _quickAddTxn(ExpenseType.expense),
+      onAddIncome: () => _quickAddTxn(ExpenseType.income),
+      onAddCard: _openAddCard,
+      onAllTransactions: _openAllTransactions,
+      onSettings: () => SettingsScreen.open(context),
+    );
+  }
+
+  Future<void> _quickAddTxn(ExpenseType type) async {
+    final isIncome = type == ExpenseType.income;
+    final label = _mutableCards.isEmpty
+        ? 'No card'
+        : maskedCard(_mutableCards.last.brand, _mutableCards.last.lastFour);
+    final blank = Txn(
+      id: 'txn_${DateTime.now().microsecondsSinceEpoch}',
+      iconKey: isIncome ? 'income' : 'receipt',
+      title: '',
+      subtitle: formatShortDateNow(),
+      amount: 0,
+      type: type,
+      category: isIncome ? TxnCategory.income : TxnCategory.bill,
+      cardLabel: label,
+    );
+    final r = await showTxnEditSheet(
+      context,
+      txn: blank,
+      cards: _mutableCards,
+      isNew: true,
+    );
+    if (!mounted) return;
+    if (r is Txn) setState(() => _txns.insert(0, r));
+  }
+
   void _bringToFront(WalletCard card) {
     setState(() {
       _mutableCards.removeWhere((item) => item.id == card.id);
@@ -186,10 +265,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: IgnorePointer(
                         ignoring: _dragging,
                         child: QuickActions(
-                      onSend: () => HapticFeedback.selectionClick(),
-                      onRequest: () => HapticFeedback.selectionClick(),
-                      onTopUp: () => HapticFeedback.selectionClick(),
-                      onMore: () => HapticFeedback.selectionClick(),
+                      onSend: _openSend,
+                      onRequest: _openRequest,
+                      onTopUp: _openTopUp,
+                      onMore: _openMore,
                     ))),
                     const SizedBox(height: 32),
                     _buildExpensesHeader(),
