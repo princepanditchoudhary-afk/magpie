@@ -13,7 +13,6 @@ class AddCardSheet extends StatefulWidget {
 }
 
 class _AddCardSheetState extends State<AddCardSheet> {
-  final _formKey = GlobalKey<FormState>();
   final _numberCtrl = TextEditingController();
   final _expiryCtrl = TextEditingController();
   final _cvvCtrl = TextEditingController();

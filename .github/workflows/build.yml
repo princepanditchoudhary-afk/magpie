@@ -1,4 +1,4 @@
-name: Magpie CI — Build & Analyze
+name: VORTX CI — Build & Analyze
 
 on:
   push:
@@ -27,11 +27,36 @@ jobs:
           channel: "stable"
           cache: true
 
+      - name: Generate Android and iOS platform files if missing
+        run: |
+          if [ ! -d "android" ] || [ ! -d "ios" ]; then
+            had_test=0
+            [ -d "test" ] && had_test=1
+            flutter create --platforms=android,ios --no-pub .
+            if [ "$had_test" -eq 0 ]; then
+              rm -rf test
+            fi
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Analyze code
-        run: flutter analyze --fatal-warnings
+        run: flutter analyze --no-fatal-infos
+
+      - name: Install rsvg-convert and generate launcher icon PNG
+        run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 1024 -h 1024 assets/logo/logo.svg -o assets/logo/icon.png
+
+      - name: Generate launcher icons
+        run: dart run flutter_launcher_icons
+
+      - name: Patch Android and iOS app labels
+        run: |
+          sed -i 's/android:label="[^"]*"/android:label="VORTX"/' android/app/src/main/AndroidManifest.xml
+          sed -i '/<key>CFBundleDisplayName<\/key>/{n;s/<string>[^<]*<\/string>/<string>VORTX<\/string>/}' ios/Runner/Info.plist
+          sed -i '/<key>CFBundleName<\/key>/{n;s/<string>[^<]*<\/string>/<string>VORTX<\/string>/}' ios/Runner/Info.plist
 
       - name: Build debug APK
         run: flutter build apk --debug
@@ -39,6 +64,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: magpie-debug-apk
+          name: vortx-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14

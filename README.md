@@ -1,23 +1,28 @@
-# 🐦 Magpie — Premium Fintech Wallet App
+<p align="center">
+  <img src="assets/logo/logo.svg" alt="VORTX Logo" width="112" height="112" />
+</p>
 
-A clean, premium iOS-styled fintech wallet app built with Flutter. Manage multiple cards, track expenses, and add new cards — all with a beautiful, calm design.
+# VORTX — Premium Fintech Wallet App
+
+A clean, premium iOS-styled fintech wallet app built with Flutter. Manage multiple cards, track expenses, and add new cards — all with a calm, minimal design.
 
 ---
 
 ## ✨ Features
 
+- **Minimal Brand Identity** — Matte black (`#0A0A0A`) splash screen with custom vector `LogoMark` painter and `VORTX` wordmark.
 - **Stacked Card Wallet** — Overlapping cards (teal VISA, amber Mastercard, purple VISA). Tap a background card to bring it to front.
-- **Animated Splash Screen** — Logo fade-in + purple loading bar → fades to Home.
 - **Quick Actions** — Send, Request, TopUp, More with scale haptic feedback.
 - **Expense Tracker** — Colour-coded expense tiles with categories, dates & amounts.
 - **Add Card Sheet** — Bottom sheet with auto-formatted card number (4-4-4-4), MM/YY expiry, CVV. Button stays grey until all fields are valid, then turns purple. New card slides into the stack.
 
 ## 🎨 Design
 
-- Background: `#F2F2F7` (iOS system grey)
+- Splash: Matte black (`#0A0A0A`), crisp white geometry, Inter bold wordmark
+- Wallet Surface: `#F2F2F7` (iOS system grey), white cards, big rounded corners (22–26 dp)
 - Font: **Inter** via `google_fonts`
 - Accent: `#5B3FD9` Purple, `#1F7A6B` Teal, `#C77A1F` Amber
-- iOS feel: `BouncingScrollPhysics`, `HapticFeedback`, subtle shadows, big rounded corners (22–26 dp)
+- iOS feel: `BouncingScrollPhysics`, `HapticFeedback`, subtle shadows
 
 ---
 
@@ -27,13 +32,17 @@ A clean, premium iOS-styled fintech wallet app built with Flutter. Manage multip
 # 1. Get dependencies
 flutter pub get
 
-# 2. Run on a connected device or emulator
+# 2. Generate launcher icons (optional, if icon.png generated from SVG)
+rsvg-convert -w 1024 -h 1024 assets/logo/logo.svg -o assets/logo/icon.png
+dart run flutter_launcher_icons
+
+# 3. Run on a connected device or emulator
 flutter run
 
-# 3. Build release APK (Android)
+# 4. Build release APK (Android)
 flutter build apk --release
 
-# 4. Build for iOS
+# 5. Build for iOS
 flutter build ios --release
 ```
 
@@ -44,15 +53,19 @@ flutter build ios --release
 ## 📁 Project Structure
 
 ```
+assets/
+└── logo/
+    └── logo.svg               # Minimal geometric VORTX brand mark
 lib/
-├── main.dart                  # App entry point
+├── main.dart                  # App entry point (title: VORTX)
 ├── core/
 │   ├── app_colors.dart        # Brand colours & shadow constants
 │   └── app_text.dart          # Inter text styles
 ├── screens/
-│   ├── splash_screen.dart     # Animated splash → home navigation
+│   ├── splash_screen.dart     # Matte black splash → Home navigation
 │   └── home_screen.dart       # Main wallet dashboard
 └── widgets/
+    ├── logo_mark.dart         # CustomPainter geometric VORTX logo
     ├── card_stack.dart        # Stacked wallet card UI
     ├── quick_actions.dart     # Action buttons row
     ├── expense_tile.dart      # Individual expense row
