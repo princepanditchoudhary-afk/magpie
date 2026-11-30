@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_colors.dart';
@@ -12,6 +13,7 @@ import '../models/transaction_models.dart';
 import 'all_transactions_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/quick_action_sheets.dart';
+import '../core/wallet_store.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -56,6 +58,43 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _dragging = false;
   late List<Txn> _txns;
 
+  bool _loaded = false;
+  String _lastSaved = '';
+
+  String _snapshot() => jsonEncode({
+        'c': _mutableCards.map((e) => e.toJson()).toList(),
+        't': _txns.map((e) => e.toJson()).toList(),
+      });
+
+  Future<void> _loadSaved() async {
+    try {
+      final cards = await WalletStore.loadSavedCards();
+      final txns = await WalletStore.loadSavedTxns();
+      if (!mounted) return;
+      setState(() {
+        if (cards != null) _mutableCards = cards;
+        if (txns != null) _txns = txns;
+      });
+    } catch (_) {}
+    _loaded = true;
+    _lastSaved = _snapshot();
+  }
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _persist();
+  }
+
+  void _persist() {
+    if (!_loaded) return;
+    final snap = _snapshot();
+    if (snap == _lastSaved) return;
+    _lastSaved = snap;
+    WalletStore.saveCards(_mutableCards);
+    WalletStore.saveTxns(_txns);
+  }
+
   void _openAllTransactions() {
     HapticFeedback.selectionClick();
     AllTransactionsScreen.open(
@@ -85,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _mutableCards = List.from(_cards);
     _txns = List.of(kSampleTxns);
+    _loadSaved();
   }
 
   void _openAddCard() {

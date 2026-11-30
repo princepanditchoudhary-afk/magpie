@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/wallet_models.dart';
+import '../models/transaction_models.dart';
 
 class WalletData {
   final List<WalletCard> cards;
@@ -32,6 +33,7 @@ class WalletStore {
   static const _kNotifsKey = 'vortx_notifs_v1';
   static const _kProfileKey = 'vortx_profile_v1';
   static const _kHapticsKey = 'vortx_haptics_v1';
+  static const _kTxnsKey = 'vortx_txns_v1';
 
   static final ImagePicker _picker = ImagePicker();
 
@@ -240,6 +242,32 @@ class WalletStore {
     await prefs.setBool(_kHapticsKey, enabled);
   }
 
+  static Future<List<WalletCard>?> loadSavedCards() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kCardsKey);
+    if (raw == null) return null;
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .map((e) => WalletCard.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  static Future<List<Txn>?> loadSavedTxns() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kTxnsKey);
+    if (raw == null) return null;
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list.map((e) => Txn.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  static Future<void> saveTxns(List<Txn> txns) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _kTxnsKey,
+      jsonEncode(txns.map((e) => e.toJson()).toList()),
+    );
+  }
+
   static Future<WalletData> resetDemoData() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kCardsKey);
@@ -248,6 +276,7 @@ class WalletStore {
     await prefs.remove(_kNotifsKey);
     await prefs.remove(_kProfileKey);
     await prefs.remove(_kHapticsKey);
+    await prefs.remove(_kTxnsKey);
 
     try {
       final docDir = await getApplicationDocumentsDirectory();

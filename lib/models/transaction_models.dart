@@ -145,6 +145,40 @@ class Txn {
     );
   }
 
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'iconKey': iconKey,
+        'title': title,
+        'subtitle': subtitle,
+        'amount': amount,
+        'type': type.name,
+        'category': category.name,
+        'cardLabel': cardLabel,
+        'currency': currency,
+        'note': note,
+        if (logoKey != null) 'logoKey': logoKey,
+      };
+
+  factory Txn.fromJson(Map<String, dynamic> json) => Txn(
+        id: json['id'] as String,
+        iconKey: json['iconKey'] as String? ?? 'receipt',
+        title: json['title'] as String? ?? '',
+        subtitle: json['subtitle'] as String? ?? '',
+        amount: (json['amount'] as num?)?.toDouble() ?? 0,
+        type: ExpenseType.values.firstWhere(
+          (e) => e.name == json['type'],
+          orElse: () => ExpenseType.expense,
+        ),
+        category: TxnCategory.values.firstWhere(
+          (e) => e.name == json['category'],
+          orElse: () => TxnCategory.bill,
+        ),
+        cardLabel: json['cardLabel'] as String? ?? '',
+        currency: json['currency'] as String? ?? 'USD',
+        note: json['note'] as String? ?? '',
+        logoKey: json['logoKey'] as String?,
+      );
+
   ExpenseItem toExpense() => ExpenseItem(
         id: id,
         iconKey: iconKey,
