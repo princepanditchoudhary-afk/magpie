@@ -7,6 +7,7 @@ import '../widgets/quick_actions.dart';
 import '../widgets/expense_tile.dart';
 import '../models/wallet_models.dart';
 import '../widgets/add_card_sheet.dart';
+import '../widgets/edit_card_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,27 +23,27 @@ class _HomeScreenState extends State<HomeScreen> {
       brand: 'VISA',
       lastFour: '9312',
       holder: 'dailyflutterui',
-      balance: '\$12,440.00',
+      balance: 12440.00,
       expiry: '03/27',
-      gradient: [Color(0xFF1F7A6B), Color(0xFF0F4E44)],
+      colorIndex: 0,
     ),
     WalletCard(
       id: 'c2',
       brand: 'MASTERCARD',
       lastFour: '2585',
       holder: 'dailyflutterui',
-      balance: '\$8,350.50',
+      balance: 8350.50,
       expiry: '11/25',
-      gradient: [Color(0xFFC77A1F), Color(0xFF8F5412)],
+      colorIndex: 1,
     ),
     WalletCard(
       id: 'c3',
       brand: 'VISA',
       lastFour: '7845',
       holder: 'dailyflutterui',
-      balance: '\$56,782.80',
+      balance: 56782.80,
       expiry: '08/26',
-      gradient: [Color(0xFF5B3FD9), Color(0xFF3B25A0)],
+      colorIndex: 2,
     ),
   ];
 
@@ -107,14 +108,55 @@ class _HomeScreenState extends State<HomeScreen> {
         onCardAdded: (data) {
           setState(() {
             _mutableCards.add(WalletCard(
-              id: 'c${_mutableCards.length + 1}',
-              brand: 'VISA',
-              lastFour: data['number']!.substring(data['number']!.length - 4),
-              holder: 'dailyflutterui',
-              balance: '\$0.00',
-              expiry: data['expiry']!,
-              gradient: const [Color(0xFF2D2D7E), Color(0xFF1A1A5C)],
+              id: 'c${DateTime.now().microsecondsSinceEpoch}',
+              brand: data.brand,
+              lastFour: data.lastFour,
+              holder: data.holder,
+              balance: 0.0,
+              expiry: data.expiry,
+              colorIndex: _mutableCards.length % AppColors.cardPalettes.length,
             ));
+          });
+        },
+      ),
+    );
+  }
+
+
+  void _bringToFront(WalletCard card) {
+    setState(() {
+      _mutableCards.removeWhere((item) => item.id == card.id);
+      _mutableCards.add(card);
+    });
+  }
+
+  void _cycleFrontToBack() {
+    if (_mutableCards.length < 2) return;
+    setState(() {
+      final front = _mutableCards.removeLast();
+      _mutableCards.insert(0, front);
+    });
+  }
+
+  void _openEditCard(WalletCard card) {
+    HapticFeedback.lightImpact();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => EditCardSheet(
+        card: card,
+        onSave: (updated) {
+          setState(() {
+            final index = _mutableCards.indexWhere(
+              (item) => item.id == card.id,
+            );
+            if (index != -1) _mutableCards[index] = updated;
+          });
+        },
+        onDelete: () {
+          setState(() {
+            _mutableCards.removeWhere((item) => item.id == card.id);
           });
         },
       ),
@@ -138,7 +180,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 20),
                     _buildHeader(),
                     const SizedBox(height: 28),
-                    CardStack(cards: _mutableCards, onAddCard: _openAddCard),
+                    CardStack(
+                      cards: _mutableCards,
+                      onAddCard: _openAddCard,
+                      onEditCard: _openEditCard,
+                      onBringToFront: _bringToFront,
+                      onCycleFrontToBack: _cycleFrontToBack,
+                    ),
                     const SizedBox(height: 32),
                     QuickActions(
                       onSend: () => HapticFeedback.selectionClick(),
