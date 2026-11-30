@@ -171,7 +171,7 @@ class _CardWidget extends StatelessWidget {
                 )
               else
                 Text(card.balance,
-                    style: AppText.titleMedium(color: Colors.white.withOpacity(0.75))),
+                    style: AppText.titleMedium(color: Colors.white.withValues(alpha: 0.75))),
               // Bottom Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -191,7 +191,7 @@ class _CardWidget extends StatelessWidget {
                           color: AppColors.buttonBlack,
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
-                            BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 3))
+                            BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3))
                           ],
                         ),
                         child: Row(
@@ -269,7 +269,7 @@ class _BrandBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(4),
-        color: Colors.white.withOpacity(0.18),
+        color: Colors.white.withValues(alpha: 0.18),
       ),
       child: Text('VISA',
           style: AppText.cardValue().copyWith(

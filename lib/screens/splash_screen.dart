@@ -140,7 +140,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                                 height: 3,
                                 width: constraints.maxWidth,
                                 decoration: BoxDecoration(
-                                  color: AppColors.purple.withOpacity(0.12),
+                                  color: AppColors.purple.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(2),
                                 ),
                               ),

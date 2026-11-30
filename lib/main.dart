@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/app_colors.dart';
 import 'screens/splash_screen.dart';
@@ -19,7 +18,6 @@ class MagpieApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.purple,
-          background: AppColors.background,
           surface: AppColors.surface,
         ),
         scaffoldBackgroundColor: AppColors.background,

@@ -144,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 28),
                     CardStack(cards: _mutableCards, onAddCard: _openAddCard),
                     const SizedBox(height: 32),
-                    QuickActions(),
+                    const QuickActions(),
                     const SizedBox(height: 32),
                     _buildExpensesHeader(),
                     const SizedBox(height: 14),
