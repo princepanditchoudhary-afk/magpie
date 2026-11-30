@@ -1,102 +1,175 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_colors.dart';
 import '../core/app_text.dart';
+import '../models/wallet_models.dart';
+import 'press_scale.dart';
+import 'user_avatar.dart';
 
-class WalletCard {
-  final String id;
-  final String brand;
-  final String lastFour;
-  final String holder;
-  final String balance;
-  final String expiry;
-  final List<Color> gradient;
+class _SpringOutCurve extends Curve {
+  const _SpringOutCurve();
 
-  const WalletCard({
-    required this.id,
-    required this.brand,
-    required this.lastFour,
-    required this.holder,
-    required this.balance,
-    required this.expiry,
-    required this.gradient,
-  });
+  @override
+  double transformInternal(double t) {
+    // Smooth critically-damped-feel spring overshoot curve (~450ms)
+    return Curves.easeOutBack.transformInternal(t).clamp(0.0, 1.04);
+  }
 }
 
 class CardStack extends StatefulWidget {
   final List<WalletCard> cards;
   final VoidCallback onAddCard;
+  final ValueChanged<WalletCard> onEditCard;
+  final ValueChanged<WalletCard> onBringToFront;
+  final VoidCallback onCycleFrontToBack;
+  final bool hapticsEnabled;
 
-  const CardStack({super.key, required this.cards, required this.onAddCard});
+  const CardStack({
+    super.key,
+    required this.cards,
+    required this.onAddCard,
+    required this.onEditCard,
+    required this.onBringToFront,
+    required this.onCycleFrontToBack,
+    this.hapticsEnabled = true,
+  });
 
   @override
   State<CardStack> createState() => _CardStackState();
 }
 
 class _CardStackState extends State<CardStack> {
-  late int _frontIndex;
+  double _dragY = 0;
+  bool _isDragging = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _frontIndex = widget.cards.length - 1;
+  void _onDragStart(DragStartDetails _) {
+    if (widget.cards.length < 2) return;
+    setState(() => _isDragging = true);
   }
 
-  @override
-  void didUpdateWidget(covariant CardStack old) {
-    super.didUpdateWidget(old);
-    if (widget.cards.length > old.cards.length) {
-      setState(() => _frontIndex = widget.cards.length - 1);
+  void _onDragUpdate(DragUpdateDetails details) {
+    if (widget.cards.length < 2) return;
+    setState(() {
+      final next = _dragY + details.delta.dy;
+      _dragY = next.clamp(-18.0, 150.0);
+    });
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    if (widget.cards.length < 2) {
+      setState(() {
+        _isDragging = false;
+        _dragY = 0;
+      });
+      return;
+    }
+
+    final velocity = details.primaryVelocity ?? 0;
+    final shouldCycle = _dragY > 54 || velocity > 360;
+
+    setState(() {
+      _isDragging = false;
+      _dragY = 0;
+    });
+
+    if (shouldCycle) {
+      if (widget.hapticsEnabled) HapticFeedback.mediumImpact();
+      widget.onCycleFrontToBack();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.cards.isEmpty) {
+      return _EmptyWalletCard(onAddCard: widget.onAddCard);
+    }
+
     final count = widget.cards.length;
-    const double cardH = 220.0;
+    const double cardH = 216.0;
     const double peek = 42.0;
     final double totalH = cardH + (count - 1) * peek;
 
-    // Build render order: back cards first, front card last
-    final List<int> order = [
-      for (int i = 0; i < count; i++)
-        if (i != _frontIndex) i,
-      _frontIndex,
-    ];
-
+    // Cards are ordered from back (0) to front (count - 1)
     return SizedBox(
       height: totalH,
       child: Stack(
         clipBehavior: Clip.none,
-        children: order.map((i) {
-          final isFront = i == _frontIndex;
-          final topPos = isFront ? (count - 1) * peek : i * peek;
-
-          return AnimatedPositioned(
-            duration: const Duration(milliseconds: 380),
-            curve: Curves.easeOutCubic,
-            left: 0,
-            right: 0,
-            top: topPos.toDouble(),
-            child: GestureDetector(
-              onTap: isFront
-                  ? null
-                  : () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _frontIndex = i);
-                    },
-              child: AnimatedScale(
-                scale: isFront ? 1.0 : 0.95,
-                duration: const Duration(milliseconds: 300),
-                child: _CardWidget(
-                  card: widget.cards[i],
-                  isFront: isFront,
-                  onAddCard: widget.onAddCard,
-                ),
-              ),
+        children: [
+          for (int i = 0; i < count; i++)
+            _buildPositionedCard(
+              card: widget.cards[i],
+              index: i,
+              count: count,
+              peek: peek,
+              cardH: cardH,
             ),
-          );
-        }).toList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPositionedCard({
+    required WalletCard card,
+    required int index,
+    required int count,
+    required double peek,
+    required double cardH,
+  }) {
+    final isFront = index == count - 1;
+    final depthFromFront = (count - 1) - index;
+    final dragFactor = (_dragY / 140.0).clamp(0.0, 1.0);
+
+    // Base top offset; back cards nudge down slightly while user pulls front card down
+    final double baseTop = index * peek;
+    final double topPos = isFront
+        ? baseTop + _dragY
+        : baseTop + (dragFactor * (peek * 0.35));
+
+    // Scale gently shrinks for deeper back cards and while dragging front card
+    final double baseScale = (1.0 - depthFromFront * 0.04).clamp(0.84, 1.0);
+    final double scale = isFront
+        ? (1.0 - dragFactor * 0.045)
+        : (baseScale + dragFactor * 0.025).clamp(0.84, 1.0);
+
+    return AnimatedPositioned(
+      key: ValueKey(card.id),
+      duration: _isDragging
+          ? Duration.zero
+          : const Duration(milliseconds: 450),
+      curve: const _SpringOutCurve(),
+      left: 0,
+      right: 0,
+      top: topPos,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: isFront
+            ? null
+            : () {
+                if (widget.hapticsEnabled) HapticFeedback.selectionClick();
+                widget.onBringToFront(card);
+              },
+        onLongPress: () {
+          if (widget.hapticsEnabled) HapticFeedback.mediumImpact();
+          widget.onEditCard(card);
+        },
+        onVerticalDragStart: isFront ? _onDragStart : null,
+        onVerticalDragUpdate: isFront ? _onDragUpdate : null,
+        onVerticalDragEnd: isFront ? _onDragEnd : null,
+        child: AnimatedScale(
+          scale: scale,
+          duration: _isDragging
+              ? Duration.zero
+              : const Duration(milliseconds: 450),
+          curve: const _SpringOutCurve(),
+          child: _CardWidget(
+            card: card,
+            cardHeight: cardH,
+            isFront: isFront,
+            onAddCard: widget.onAddCard,
+            onEditCard: () => widget.onEditCard(card),
+          ),
+        ),
       ),
     );
   }
@@ -104,124 +177,258 @@ class _CardStackState extends State<CardStack> {
 
 class _CardWidget extends StatelessWidget {
   final WalletCard card;
+  final double cardHeight;
   final bool isFront;
   final VoidCallback onAddCard;
+  final VoidCallback onEditCard;
 
-  const _CardWidget({required this.card, required this.isFront, required this.onAddCard});
+  const _CardWidget({
+    required this.card,
+    required this.cardHeight,
+    required this.isFront,
+    required this.onAddCard,
+    required this.onEditCard,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 220,
-      padding: const EdgeInsets.all(22),
+    final hasPhoto = card.photoPath != null &&
+        card.photoPath!.isNotEmpty &&
+        File(card.photoPath!).existsSync();
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+      height: cardHeight,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        gradient: LinearGradient(
-          colors: card.gradient,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: isFront ? AppColors.cardShadow : AppColors.softShadow,
-      ),
-      child: Stack(
-        children: [
-          // Glossy orb
-          Positioned(
-            right: -25,
-            top: -40,
-            child: Container(
-              width: 160,
-              height: 160,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [Color(0x28FFFFFF), Color(0x00FFFFFF)],
-                ),
+        gradient: hasPhoto
+            ? null
+            : LinearGradient(
+                colors: card.gradient,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Top Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      _Chip(),
-                      const SizedBox(width: 10),
-                      Text('•••• ${card.lastFour}',
-                          style: AppText.cardValue()),
+        boxShadow: isFront ? AppColors.cardShadow : AppColors.backCardShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (hasPhoto) ...[
+              Image.file(
+                File(card.photoPath!),
+                fit: BoxFit.cover,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.42),
+                      Colors.black.withValues(alpha: 0.72),
                     ],
                   ),
-                  _BrandBadge(brand: card.brand),
-                ],
+                ),
               ),
-              // Balance (front only) or muted balance
-              if (isFront)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('TOTAL BALANCE', style: AppText.cardLabel(color: Colors.white70)),
-                    const SizedBox(height: 2),
-                    Text(card.balance, style: AppText.cardBalance()),
-                  ],
-                )
-              else
-                Text(card.balance,
-                    style: AppText.titleMedium(color: Colors.white.withValues(alpha: 0.75))),
-              // Bottom Row
-              Row(
+            ] else
+              Positioned(
+                right: -25,
+                top: -40,
+                child: Container(
+                  width: 160,
+                  height: 160,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [Color(0x28FFFFFF), Color(0x00FFFFFF)],
+                    ),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _InfoCol(label: 'CARD HOLDER', value: card.holder),
-                  _InfoCol(label: 'EXPIRES', value: card.expiry),
-                  if (isFront)
-                    GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        onAddCard();
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: AppColors.buttonBlack,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3))
-                          ],
-                        ),
+                  // Top row
+                  Row(
+                    children: [
+                      Expanded(
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.add_rounded, size: 15, color: Colors.white),
-                            const SizedBox(width: 4),
-                            Text('Add Card', style: AppText.caption(color: Colors.white).copyWith(fontWeight: FontWeight.w600)),
+                            const _Chip(),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                '•••• ${card.lastFour}',
+                                style: AppText.cardValue(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      if (isFront) ...[
+                        PressScale(
+                          onTap: onEditCard,
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.edit_outlined,
+                              size: 15,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      CardBrandBadge(brand: card.brand),
+                    ],
+                  ),
+
+                  // Balance row
+                  if (isFront)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'TOTAL BALANCE',
+                          style: AppText.cardLabel(color: Colors.white70),
+                        ),
+                        const SizedBox(height: 2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: _AnimatedBalanceText(balance: card.balance),
+                        ),
+                      ],
                     )
                   else
-                    const SizedBox(width: 24),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        formatCurrency(card.balance),
+                        style: AppText.titleMedium(
+                          color: Colors.white.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ),
+
+                  // Bottom row — overflow-safe with Expanded/Flexible
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: _InfoCol(
+                          label: 'CARD HOLDER',
+                          value: card.holder,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        flex: 2,
+                        child: _InfoCol(
+                          label: 'EXPIRES',
+                          value: card.expiry,
+                        ),
+                      ),
+                      if (isFront) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          flex: 0,
+                          child: PressScale(
+                            onTap: onAddCard,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.buttonBlack,
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.3),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.add_rounded,
+                                    size: 15,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    'Add Card',
+                                    style: AppText.caption(color: Colors.white)
+                                        .copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
+class _AnimatedBalanceText extends StatelessWidget {
+  final double balance;
+  const _AnimatedBalanceText({required this.balance});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: balance),
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) {
+        return Text(
+          formatCurrency(value),
+          style: AppText.cardBalance(),
+        );
+      },
+    );
+  }
+}
+
 class _Chip extends StatelessWidget {
+  const _Chip();
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 32,
-      height: 23,
+      width: 30,
+      height: 22,
       decoration: BoxDecoration(
         color: const Color(0xFFDFC274),
         borderRadius: BorderRadius.circular(5),
@@ -229,55 +436,14 @@ class _Chip extends StatelessWidget {
       ),
       child: Center(
         child: Container(
-          width: 20,
-          height: 12,
+          width: 18,
+          height: 11,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(3),
             border: Border.all(color: const Color(0xFF9A7020), width: 0.7),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _BrandBadge extends StatelessWidget {
-  final String brand;
-  const _BrandBadge({required this.brand});
-
-  @override
-  Widget build(BuildContext context) {
-    if (brand.toUpperCase() == 'MASTERCARD') {
-      return SizedBox(
-        width: 42,
-        height: 26,
-        child: Stack(
-          children: [
-            Positioned(
-              left: 0, top: 3,
-              child: Container(width: 22, height: 22, decoration: const BoxDecoration(color: Color(0xFFEB001B), shape: BoxShape.circle)),
-            ),
-            Positioned(
-              right: 0, top: 3,
-              child: Container(width: 22, height: 22, decoration: const BoxDecoration(color: Color(0xFFF79E1B), shape: BoxShape.circle)),
-            ),
-          ],
-        ),
-      );
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        color: Colors.white.withValues(alpha: 0.18),
-      ),
-      child: Text('VISA',
-          style: AppText.cardValue().copyWith(
-            fontStyle: FontStyle.italic,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.5,
-            fontSize: 15,
-          )),
     );
   }
 }
@@ -291,11 +457,78 @@ class _InfoCol extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: AppText.cardLabel(color: Colors.white60)),
+        Text(
+          label,
+          style: AppText.cardLabel(color: Colors.white60),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         const SizedBox(height: 2),
-        Text(value, style: AppText.cardValue()),
+        Text(
+          value,
+          style: AppText.cardValue(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ],
+    );
+  }
+}
+
+class _EmptyWalletCard extends StatelessWidget {
+  final VoidCallback onAddCard;
+  const _EmptyWalletCard({required this.onAddCard});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 204,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: const BoxDecoration(
+              color: AppColors.purpleSoft,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.credit_card_outlined,
+              color: AppColors.purple,
+              size: 26,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text('No cards in your wallet', style: AppText.titleSmall()),
+          const SizedBox(height: 4),
+          Text(
+            'Add a demo card to get started.',
+            style: AppText.caption(),
+          ),
+          const SizedBox(height: 14),
+          PressScale(
+            onTap: onAddCard,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.purple,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: AppColors.purpleShadow,
+              ),
+              child: Text('+ Add Card', style: AppText.button()),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
