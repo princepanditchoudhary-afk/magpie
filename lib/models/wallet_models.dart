@@ -292,6 +292,7 @@ class ExpenseItem {
   final String subtitle;
   final double amount;
   final ExpenseType type;
+  final String? logoKey;
 
   const ExpenseItem({
     required this.id,
@@ -300,6 +301,7 @@ class ExpenseItem {
     required this.subtitle,
     required this.amount,
     required this.type,
+    this.logoKey,
   });
 
   Map<String, dynamic> toJson() => {
@@ -309,6 +311,7 @@ class ExpenseItem {
         'subtitle': subtitle,
         'amount': amount,
         'type': type.name,
+        if (logoKey != null) 'logoKey': logoKey,
       };
 
   factory ExpenseItem.fromJson(Map<String, dynamic> json) => ExpenseItem(
@@ -317,6 +320,7 @@ class ExpenseItem {
         title: json['title'] as String,
         subtitle: json['subtitle'] as String,
         amount: (json['amount'] as num).toDouble(),
+        logoKey: json['logoKey'] as String?,
         type: ExpenseType.values.firstWhere(
           (e) => e.name == json['type'],
           orElse: () => ExpenseType.expense,

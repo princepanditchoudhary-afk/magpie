@@ -1,6 +1,18 @@
 import 'wallet_models.dart';
 
-enum TxnCategory { bill, stock, forex, crypto, income }
+enum TxnCategory {
+  bill,
+  stock,
+  forex,
+  crypto,
+  income,
+  usStock,
+  mutualFund,
+  etf,
+  fno,
+  commodity,
+  subscription,
+}
 
 String categoryLabel(TxnCategory c) {
   switch (c) {
@@ -14,6 +26,18 @@ String categoryLabel(TxnCategory c) {
       return 'Crypto';
     case TxnCategory.income:
       return 'Income';
+    case TxnCategory.usStock:
+      return 'US Stocks';
+    case TxnCategory.mutualFund:
+      return 'Mutual Funds';
+    case TxnCategory.etf:
+      return 'ETFs';
+    case TxnCategory.fno:
+      return 'F&O / Options';
+    case TxnCategory.commodity:
+      return 'Commodities';
+    case TxnCategory.subscription:
+      return 'Subscriptions';
   }
 }
 
@@ -29,6 +53,15 @@ String defaultIconFor(TxnCategory c) {
       return 'crypto';
     case TxnCategory.income:
       return 'income';
+    case TxnCategory.usStock:
+    case TxnCategory.mutualFund:
+    case TxnCategory.etf:
+    case TxnCategory.fno:
+      return 'stock';
+    case TxnCategory.commodity:
+      return 'gold';
+    case TxnCategory.subscription:
+      return 'sub';
   }
 }
 
@@ -56,6 +89,8 @@ String formatMoney(double value, String currency) {
   return '\u20B9$grouped.${parts[1]}';
 }
 
+const Object _keep = Object();
+
 class Txn {
   final String id;
   final String iconKey;
@@ -67,6 +102,7 @@ class Txn {
   final String cardLabel;
   final String currency;
   final String note;
+  final String? logoKey;
 
   const Txn({
     required this.id,
@@ -79,6 +115,7 @@ class Txn {
     required this.cardLabel,
     this.currency = 'USD',
     this.note = '',
+    this.logoKey,
   });
 
   Txn copyWith({
@@ -91,6 +128,7 @@ class Txn {
     String? cardLabel,
     String? currency,
     String? note,
+    Object? logoKey = _keep,
   }) {
     return Txn(
       id: id,
@@ -103,6 +141,7 @@ class Txn {
       cardLabel: cardLabel ?? this.cardLabel,
       currency: currency ?? this.currency,
       note: note ?? this.note,
+      logoKey: identical(logoKey, _keep) ? this.logoKey : logoKey as String?,
     );
   }
 
@@ -113,6 +152,7 @@ class Txn {
         subtitle: subtitle,
         amount: amount,
         type: type,
+        logoKey: logoKey,
       );
 }
 

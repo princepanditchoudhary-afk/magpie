@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_colors.dart';
 import '../core/app_text.dart';
+import 'brand_badge.dart';
 import '../models/wallet_models.dart';
 
 class ExpenseTile extends StatelessWidget {
@@ -156,7 +157,9 @@ class ExpenseTile extends StatelessWidget {
                       color: vis.bg,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(vis.icon, color: vis.fg, size: 21),
+                    child: expense.logoKey != null
+                        ? BrandBadge(logoKey: expense.logoKey!, size: 44)
+                        : Icon(vis.icon, color: vis.fg, size: 21),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

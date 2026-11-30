@@ -10,6 +10,7 @@ import '../widgets/add_card_sheet.dart';
 import '../widgets/edit_card_sheet.dart';
 import '../models/transaction_models.dart';
 import 'all_transactions_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -51,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   late List<WalletCard> _mutableCards;
+  bool _dragging = false;
   late List<Txn> _txns;
 
   void _openAllTransactions() {
@@ -174,14 +176,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       onEditCard: _openEditCard,
                       onBringToFront: _bringToFront,
                       onCycleFrontToBack: _cycleFrontToBack,
+                      onDragStateChanged: (v) => setState(() => _dragging = v),
                     ),
                     const SizedBox(height: 32),
-                    QuickActions(
+                    AnimatedOpacity(
+                      opacity: _dragging ? 0.0 : 1.0,
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeOutCubic,
+                      child: IgnorePointer(
+                        ignoring: _dragging,
+                        child: QuickActions(
                       onSend: () => HapticFeedback.selectionClick(),
                       onRequest: () => HapticFeedback.selectionClick(),
                       onTopUp: () => HapticFeedback.selectionClick(),
                       onMore: () => HapticFeedback.selectionClick(),
-                    ),
+                    ))),
                     const SizedBox(height: 32),
                     _buildExpensesHeader(),
                     const SizedBox(height: 14),
@@ -207,66 +216,130 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHeader() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? 'Good morning'
+        : (hour < 17 ? 'Good afternoon' : 'Good evening');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFFFFF), Color(0xFFEFEAFF)],
+        ),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      greeting,
+                      style: AppText.caption()
+                          .copyWith(fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text('👋', style: TextStyle(fontSize: 14)),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'DailyFlutterUI',
+                  style: AppText.caption(color: AppColors.purple).copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "Let's save your money.",
+                    style: AppText.titleLarge(),
+                    maxLines: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Stack(
             children: [
-              Text('Hello DailyFlutterUI 👋', style: AppText.caption()),
-              const SizedBox(height: 2),
-              Text("Let's save your money.", style: AppText.titleLarge()),
+              GestureDetector(
+                onTap: () => HapticFeedback.selectionClick(),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    shape: BoxShape.circle,
+                    boxShadow: AppColors.softShadow,
+                  ),
+                  child: const Icon(Icons.notifications_outlined,
+                      size: 22, color: AppColors.textPrimary),
+                ),
+              ),
+              Positioned(
+                right: 10,
+                top: 10,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: AppColors.badgeRed,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(color: Color(0x50FF3B30), blurRadius: 4)
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
-        ),
-        const SizedBox(width: 12),
-        // Bell icon with red dot
-        Stack(
-          children: [
-            GestureDetector(
-              onTap: () => HapticFeedback.selectionClick(),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  shape: BoxShape.circle,
-                  boxShadow: AppColors.softShadow,
-                ),
-                child: const Icon(Icons.notifications_outlined, size: 22, color: AppColors.textPrimary),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: () => SettingsScreen.open(context),
+            child: Container(
+            width: 48,
+            height: 48,
+            padding: const EdgeInsets.all(2.5),
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFB69CFF), Color(0xFF5B3FE0)],
               ),
             ),
-            Positioned(
-              right: 10,
-              top: 10,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.badgeRed,
-                  shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Color(0x50FF3B30), blurRadius: 4)],
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.purple,
+                shape: BoxShape.circle,
+              ),
+              child: const Center(
+                child: Text(
+                  'D',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
-        const SizedBox(width: 10),
-        // Avatar
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.purple,
-            shape: BoxShape.circle,
-            boxShadow: AppColors.softShadow,
           ),
-          child: const Center(
-            child: Text('D', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18)),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

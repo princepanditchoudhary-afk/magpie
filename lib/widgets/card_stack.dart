@@ -24,6 +24,7 @@ class CardStack extends StatefulWidget {
   final ValueChanged<WalletCard> onBringToFront;
   final VoidCallback onCycleFrontToBack;
   final bool hapticsEnabled;
+  final ValueChanged<bool>? onDragStateChanged;
 
   const CardStack({
     super.key,
@@ -33,6 +34,7 @@ class CardStack extends StatefulWidget {
     required this.onBringToFront,
     required this.onCycleFrontToBack,
     this.hapticsEnabled = true,
+    this.onDragStateChanged,
   });
 
   @override
@@ -43,9 +45,26 @@ class _CardStackState extends State<CardStack> {
   double _dragY = 0;
   bool _isDragging = false;
 
+  void _notifyDragEnd() {
+    Future<void>.delayed(const Duration(milliseconds: 320), () {
+      if (!mounted || _isDragging) return;
+      widget.onDragStateChanged?.call(false);
+    });
+  }
+
+  void _onDragCancel() {
+    if (!_isDragging) return;
+    setState(() {
+      _isDragging = false;
+      _dragY = 0;
+    });
+    _notifyDragEnd();
+  }
+
   void _onDragStart(DragStartDetails _) {
     if (widget.cards.length < 2) return;
     setState(() => _isDragging = true);
+    widget.onDragStateChanged?.call(true);
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
@@ -73,6 +92,7 @@ class _CardStackState extends State<CardStack> {
       _dragY = 0;
     });
 
+    _notifyDragEnd();
     if (shouldCycle) {
       if (widget.hapticsEnabled) HapticFeedback.mediumImpact();
       widget.onCycleFrontToBack();
@@ -156,6 +176,7 @@ class _CardStackState extends State<CardStack> {
         onVerticalDragStart: isFront ? _onDragStart : null,
         onVerticalDragUpdate: isFront ? _onDragUpdate : null,
         onVerticalDragEnd: isFront ? _onDragEnd : null,
+        onVerticalDragCancel: isFront ? _onDragCancel : null,
         child: AnimatedScale(
           scale: scale,
           duration: _isDragging

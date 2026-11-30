@@ -6,6 +6,7 @@ import '../core/app_text.dart';
 import '../models/transaction_models.dart';
 import '../models/wallet_models.dart';
 import '../widgets/press_scale.dart';
+import '../widgets/brand_badge.dart';
 
 const _sheetAnim = AnimationStyle(
   duration: Duration(milliseconds: 380),
@@ -378,6 +379,12 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
                   _chip('Indian Stocks', TxnCategory.stock),
                   _chip('Forex', TxnCategory.forex),
                   _chip('Crypto', TxnCategory.crypto),
+                  _chip('US Stocks', TxnCategory.usStock),
+                  _chip('Mutual Funds', TxnCategory.mutualFund),
+                  _chip('ETFs', TxnCategory.etf),
+                  _chip('F&O / Options', TxnCategory.fno),
+                  _chip('Commodities', TxnCategory.commodity),
+                  _chip('Subscriptions', TxnCategory.subscription),
                 ],
               ),
             ),
@@ -465,7 +472,9 @@ class _TxnRow extends StatelessWidget {
                     color: vis.bg,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(vis.icon, color: vis.fg, size: 21),
+                  child: txn.logoKey != null
+                      ? BrandBadge(logoKey: txn.logoKey!, size: 44)
+                      : Icon(vis.icon, color: vis.fg, size: 21),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -656,7 +665,9 @@ class _TxnDetailSheetState extends State<_TxnDetailSheet> {
                     color: vis.bg,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Icon(vis.icon, color: vis.fg, size: 24),
+                  child: _txn.logoKey != null
+                      ? BrandBadge(logoKey: _txn.logoKey!, size: 52)
+                      : Icon(vis.icon, color: vis.fg, size: 24),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -734,6 +745,7 @@ class _TxnEditSheetState extends State<_TxnEditSheet> {
   late ExpenseType _type;
   late String _currency;
   String? _selectedLabel;
+  String? _logoKey;
 
   @override
   void initState() {
@@ -751,6 +763,7 @@ class _TxnEditSheetState extends State<_TxnEditSheet> {
         : ExpenseType.expense;
     _currency = t.currency;
     _selectedLabel = t.cardLabel;
+    _logoKey = t.logoKey;
   }
 
   @override
@@ -794,6 +807,7 @@ class _TxnEditSheetState extends State<_TxnEditSheet> {
         cardLabel: label,
         currency: _currency,
         note: _note.text.trim(),
+        logoKey: _logoKey,
       ),
     );
   }
@@ -949,6 +963,41 @@ class _TxnEditSheetState extends State<_TxnEditSheet> {
               const SizedBox(height: 16),
               _label('Date & time'),
               _Field(controller: _date, hint: 'Nov 25 \u00b7 3:25 PM'),
+              const SizedBox(height: 16),
+              _label('Logo (optional)'),
+              SizedBox(
+                height: 64,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  children: [
+                    for (final k in kBrandKeys)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: PressScale(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _logoKey = _logoKey == k ? null : k);
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: _logoKey == k
+                                    ? AppColors.purple
+                                    : Colors.transparent,
+                                width: 2,
+                              ),
+                            ),
+                            child: BrandBadge(logoKey: k, size: 48),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 16),
               _label('Note'),
               _Field(controller: _note, hint: 'e.g. NIFTY 24500 CE'),

@@ -48,6 +48,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y librsvg2-bin
           rsvg-convert -w 1024 -h 1024 assets/logo/logo.svg -o assets/logo/icon.png
+          rsvg-convert -w 1024 -h 1024 assets/logo/logo_fg.svg -o assets/logo/icon_fg.png
 
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
@@ -57,6 +58,17 @@ jobs:
           sed -i 's/android:label="[^"]*"/android:label="VORTX"/' android/app/src/main/AndroidManifest.xml
           sed -i '/<key>CFBundleDisplayName<\/key>/{n;s/<string>[^<]*<\/string>/<string>VORTX<\/string>/}' ios/Runner/Info.plist
           sed -i '/<key>CFBundleName<\/key>/{n;s/<string>[^<]*<\/string>/<string>VORTX<\/string>/}' ios/Runner/Info.plist
+
+      - name: Make native launch screen dark
+        run: |
+          find android/app/src/main/res -name launch_background.xml -exec sed -i -e 's|@android:color/white|@android:color/black|g' -e 's|?android:colorBackground|@android:color/black|g' {} +
+
+      - name: Patch for biometrics and secure storage
+        run: |
+          grep -q USE_BIOMETRIC android/app/src/main/AndroidManifest.xml || sed -i '0,/<application/s|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          find android/app/src/main -name 'MainActivity.*' -exec sed -i 's/FlutterActivity/FlutterFragmentActivity/g' {} +
+          find android/app -maxdepth 1 -name 'build.gradle*' -exec sed -i -e 's/minSdk = flutter.minSdkVersion/minSdk = 23/' -e 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' {} +
+          grep -q NSFaceIDUsageDescription ios/Runner/Info.plist || sed -i '0,/<dict>/s|<dict>|<dict>\n\t<key>NSFaceIDUsageDescription</key>\n\t<string>Unlock VORTX with Face ID</string>|' ios/Runner/Info.plist
 
       - name: Build debug APK
         run: flutter build apk --debug
