@@ -1,3 +1,5 @@
+import '../widgets/fade_slide_in.dart';
+import '../widgets/app_lifecycle_saver.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -105,6 +107,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final snap = _snapshot();
     if (snap == _lastSaved) return;
     _lastSaved = snap;
+    WalletStore.saveCards(_mutableCards);
+    WalletStore.saveTxns(_txns);
+  }
+
+  void _flushSave() {
+    if (!_loaded) return;
+    _lastSaved = _snapshot();
     WalletStore.saveCards(_mutableCards);
     WalletStore.saveTxns(_txns);
   }
@@ -324,7 +333,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    return AppLifecycleSaver(
+      onPause: _flushSave,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: themeModeNotifier.value == ThemeMode.dark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
@@ -341,16 +352,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 20),
                     _buildHeader(),
                     const SizedBox(height: 28),
-                    ReverseDark(child: CardStack(
+                    FadeSlideIn(delay: 100, child: ReverseDark(child: CardStack(
                       cards: _mutableCards,
                       onAddCard: _openAddCard,
                       onEditCard: _openEditCard,
                       onBringToFront: _bringToFront,
                       onCycleFrontToBack: _cycleFrontToBack,
                       onDragStateChanged: (v) => setState(() => _dragging = v),
-                    )),
+                    ))),
                     const SizedBox(height: 32),
-                    AnimatedOpacity(
+                    FadeSlideIn(delay: 180, child: AnimatedOpacity(
                       opacity: _dragging ? 0.0 : 1.0,
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeOutCubic,
@@ -361,9 +372,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       onRequest: _openRequest,
                       onTopUp: _openTopUp,
                       onMore: _openMore,
-                    ))),
+                    )))),
                     const SizedBox(height: 32),
-                    _buildExpensesHeader(),
+                    FadeSlideIn(delay: 260, child: _buildExpensesHeader()),
                     const SizedBox(height: 14),
                     ..._txns.take(5).toList().asMap().entries.map((entry) {
                       final index = entry.key;
@@ -383,7 +394,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         )),
       ),
-    );
+    ));
   }
 
   Widget _buildHeader() {
