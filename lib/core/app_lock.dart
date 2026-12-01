@@ -12,11 +12,14 @@ class AppLock {
   static final LocalAuthentication _auth = LocalAuthentication();
   static String? _pin;
   static const String _kFails = 'magpie_app_lock_fails_v1';
+  static const String _kFace = 'magpie_face_id_v1';
   static const String _kLockUntil = 'magpie_app_lock_until_v1';
   static int _fails = 0;
   static int _lockUntil = 0;
   static final ValueNotifier<bool> enabled = ValueNotifier<bool>(false);
   static final ValueNotifier<bool> biometricEnabled =
+      ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> faceIdEnabled =
       ValueNotifier<bool>(false);
 
   static Future<String?> _readRetry(String key) async {
@@ -38,6 +41,8 @@ class AppLock {
       enabled.value = _pin != null && _pin!.length == pinLength;
       final bio = await _storage.read(key: _kBio);
       biometricEnabled.value = enabled.value && bio == '1';
+      final face = await _storage.read(key: _kFace);
+      faceIdEnabled.value = enabled.value && face == '1';
     } catch (_) {
       _pin = null;
       enabled.value = false;
@@ -159,6 +164,17 @@ class AppLock {
         await _storage.delete(key: _kBio);
       }
       biometricEnabled.value = on;
+    } catch (_) {}
+  }
+
+  static Future<void> setFaceId(bool on) async {
+    try {
+      if (on) {
+        await _storage.write(key: _kFace, value: '1');
+      } else {
+        await _storage.delete(key: _kFace);
+      }
+      faceIdEnabled.value = on;
     } catch (_) {}
   }
 }

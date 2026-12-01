@@ -195,6 +195,45 @@ class SettingsScreen extends StatelessWidget {
                             padding: EdgeInsets.symmetric(vertical: 12),
                             child: Divider(height: 1, color: AppColors.divider),
                           ),
+                          ValueListenableBuilder<bool>(
+  valueListenable: AppLock.faceIdEnabled,
+  builder: (context, face, _) => Row(
+    children: [
+      _iconCircle(Icons.face_rounded, AppColors.purple),
+      const SizedBox(width: 12),
+      _label('Face ID', 'Unlock with the Face ID animation'),
+      Switch.adaptive(
+        value: face,
+        activeColor: AppColors.purple,
+        onChanged: (v) async {
+          HapticFeedback.selectionClick();
+          if (!v) {
+            await AppLock.setFaceId(false);
+            return;
+          }
+          final avail = await AppLock.biometricAvailable();
+          if (!avail) {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                    'Set up face or fingerprint unlock in your phone settings first.'),
+              ),
+            );
+            return;
+          }
+          final ok = await AppLock.authenticateBiometric(
+              'Confirm to turn on Face ID');
+          if (ok) await AppLock.setFaceId(true);
+        },
+      ),
+    ],
+  ),
+),
+const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(height: 1, color: AppColors.divider),
+                          ),
                           PressScale(
                             onTap: () async {
                               final ok = await PinVerifyScreen.open(context);

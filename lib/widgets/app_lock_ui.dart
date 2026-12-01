@@ -251,9 +251,16 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
 
   Future<void> _tryBiometric() async {
     if (!mounted || !_locked || _bioBusy) return;
-    if (!AppLock.biometricEnabled.value) return;
+    final useFace = AppLock.faceIdEnabled.value;
+    if (!AppLock.biometricEnabled.value && !useFace) return;
     _bioBusy = true;
-    setState(() => _faceCard = true);
+    if (useFace) {
+      setState(() => _faceCard = true);
+      return;
+    }
+    final ok = await AppLock.authenticateBiometric('Unlock Magpie');
+    _bioBusy = false;
+    if (ok && mounted) setState(() => _locked = false);
   }
 
   void _faceDone(bool ok) {
@@ -311,7 +318,9 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                     title: 'Enter PIN',
                     subtitle: 'Unlock Magpie',
                     onBiometric:
-                        AppLock.biometricEnabled.value ? _tryBiometric : null,
+                        (AppLock.biometricEnabled.value || AppLock.faceIdEnabled.value)
+                            ? _tryBiometric
+                            : null,
                     onSubmit: (p) async {
                       if (AppLock.verify(p)) {
                         setState(() => _locked = false);
