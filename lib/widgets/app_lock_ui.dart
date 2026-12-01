@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'face_id_card.dart';
 import 'package:flutter/services.dart';
 import '../core/app_colors.dart';
 import '../core/app_lock.dart';
@@ -246,13 +247,22 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     }
   }
 
+  bool _faceCard = false;
+
   Future<void> _tryBiometric() async {
     if (!mounted || !_locked || _bioBusy) return;
     if (!AppLock.biometricEnabled.value) return;
     _bioBusy = true;
-    final ok = await AppLock.authenticateBiometric('Unlock Magpie');
+    setState(() => _faceCard = true);
+  }
+
+  void _faceDone(bool ok) {
     _bioBusy = false;
-    if (ok && mounted) setState(() => _locked = false);
+    if (!mounted) return;
+    setState(() {
+      _faceCard = false;
+      if (ok) _locked = false;
+    });
   }
 
   @override
@@ -311,6 +321,13 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                     },
                   ),
                 ),
+              ),
+            ),
+          if (_locked && _faceCard)
+            Positioned.fill(
+              child: FaceIdOverlay(
+                task: () => AppLock.authenticateBiometric('Unlock Magpie'),
+                onDone: _faceDone,
               ),
             ),
         ],
