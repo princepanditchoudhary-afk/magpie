@@ -65,6 +65,7 @@ Future<void> showMoreActionsSheet(
   required VoidCallback onAddCard,
   required VoidCallback onAllTransactions,
   required VoidCallback onSettings,
+  required VoidCallback onSeedVault,
 }) =>
     _present(
       context,
@@ -74,6 +75,7 @@ Future<void> showMoreActionsSheet(
         onAddCard: onAddCard,
         onAllTransactions: onAllTransactions,
         onSettings: onSettings,
+        onSeedVault: onSeedVault,
       ),
     );
 
@@ -593,6 +595,7 @@ class _MoreSheet extends StatelessWidget {
   final VoidCallback onAddCard;
   final VoidCallback onAllTransactions;
   final VoidCallback onSettings;
+  final VoidCallback onSeedVault;
 
   const _MoreSheet({
     required this.onAddExpense,
@@ -600,6 +603,7 @@ class _MoreSheet extends StatelessWidget {
     required this.onAddCard,
     required this.onAllTransactions,
     required this.onSettings,
+    required this.onSeedVault,
   });
 
   Widget _tile(BuildContext context, IconData icon, String label, String sub,
@@ -664,6 +668,8 @@ class _MoreSheet extends StatelessWidget {
               'Add a new wallet card', onAddCard),
           _tile(context, Icons.receipt_long_rounded, 'All Transactions',
               'Browse, filter and edit', onAllTransactions),
+          _tile(context, Icons.key_rounded, 'Seed Vault',
+              'Keep your seed code and password', onSeedVault),
           _tile(context, Icons.settings_outlined, 'Settings',
               'Profile and preferences', onSettings),
         ],

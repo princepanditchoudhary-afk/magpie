@@ -1,3 +1,4 @@
+import 'seed_vault_screen.dart';
 import '../widgets/fade_slide_in.dart';
 import '../widgets/app_lifecycle_saver.dart';
 import 'dart:convert';
@@ -227,6 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onAddCard: _openAddCard,
       onAllTransactions: _openAllTransactions,
       onSettings: () => SettingsScreen.open(context),
+      onSeedVault: () => SeedVaultScreen.open(context),
     );
   }
 
