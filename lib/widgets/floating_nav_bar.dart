@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../core/app_text.dart';
 import 'press_scale.dart';
@@ -15,10 +16,10 @@ class FloatingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <({IconData icon, String label})>[
-      (icon: Icons.home_rounded, label: 'Home'),
-      (icon: Icons.receipt_long_rounded, label: 'Activity'),
-      (icon: Icons.bar_chart_rounded, label: 'Stats'),
-      (icon: Icons.person_rounded, label: 'Profile'),
+      (icon: CupertinoIcons.house_fill, label: 'Home'),
+      (icon: CupertinoIcons.doc_text_fill, label: 'Activity'),
+      (icon: CupertinoIcons.chart_bar_alt_fill, label: 'Stats'),
+      (icon: CupertinoIcons.person_fill, label: 'Profile'),
     ];
 
     return Container(

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/app_text.dart';
@@ -22,10 +23,10 @@ class QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = [
-      (icon: Icons.north_east_rounded, label: 'Send', onTap: onSend),
-      (icon: Icons.south_west_rounded, label: 'Request', onTap: onRequest),
-      (icon: Icons.credit_card_rounded, label: 'TopUp', onTap: onTopUp),
-      (icon: Icons.apps_rounded, label: 'More', onTap: onMore),
+      (icon: CupertinoIcons.arrow_up_right, label: 'Send', onTap: onSend),
+      (icon: CupertinoIcons.arrow_down_left, label: 'Request', onTap: onRequest),
+      (icon: CupertinoIcons.creditcard_fill, label: 'TopUp', onTap: onTopUp),
+      (icon: CupertinoIcons.square_grid_2x2_fill, label: 'More', onTap: onMore),
     ];
 
     return Container(
