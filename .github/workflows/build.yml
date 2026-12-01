@@ -70,6 +70,18 @@ jobs:
             -e 's/minSdk = flutter.minSdkVersion/minSdk = 23/' \
             -e 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' {} +
 
+      - name: Patch biometric theme
+        run: |
+          RES=android/app/src/main/res
+          sed -i -E 's#(<style name="(LaunchTheme|NormalTheme)" parent=")[^"]*"#\1Theme.AppCompat.Light.NoActionBar"#' $RES/values/styles.xml
+          if [ -f $RES/values-night/styles.xml ]; then
+            sed -i -E 's#(<style name="(LaunchTheme|NormalTheme)" parent=")[^"]*"#\1Theme.AppCompat.NoActionBar"#' $RES/values-night/styles.xml
+          fi
+          cat $RES/values/styles.xml
+          grep -rn FlutterFragmentActivity android/app/src/main
+          grep -n USE_BIOMETRIC android/app/src/main/AndroidManifest.xml
+          grep -rn "minSdk" android/app/build.gradle*
+
       - name: Build APK
         run: flutter build apk --debug
 
