@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +13,30 @@ class SeedVaultScreen extends StatefulWidget {
   const SeedVaultScreen({super.key});
 
   static Future<void> open(BuildContext context) async {
-    if (AppLock.enabled.value) {
+    if (!AppLock.enabled.value) {
+      final go = await showCupertinoDialog<bool>(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: const Text('Set an app PIN first'),
+          content: const Text(
+              'Seed Vault stays locked behind your PIN. Create one to continue.'),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Set PIN'),
+            ),
+          ],
+        ),
+      );
+      if (go != true || !context.mounted) return;
+      final made = await PinSetupScreen.open(context);
+      if (!made || !context.mounted) return;
+    } else {
       final ok = await PinVerifyScreen.open(context, title: 'Enter PIN');
       if (!ok || !context.mounted) return;
     }
@@ -25,7 +49,8 @@ class SeedVaultScreen extends StatefulWidget {
   State<SeedVaultScreen> createState() => _SeedVaultScreenState();
 }
 
-class _SeedVaultScreenState extends State<SeedVaultScreen> {
+class _SeedVaultScreenState extends State<SeedVaultScreen>
+    with WidgetsBindingObserver {
   final TextEditingController _seedCtrl = TextEditingController();
   final TextEditingController _passCtrl = TextEditingController();
   bool _loading = true;
@@ -43,14 +68,32 @@ class _SeedVaultScreenState extends State<SeedVaultScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _seedCtrl.dispose();
     _passCtrl.dispose();
     super.dispose();
+  }
+
+  static Timer? _clipTimer;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      if (_showSeed || _showPass || _showPassInput) {
+        setState(() {
+          _showSeed = false;
+          _showPass = false;
+          _showPassInput = false;
+        });
+      }
+    }
   }
 
   Future<void> _load() async {
@@ -126,6 +169,16 @@ class _SeedVaultScreenState extends State<SeedVaultScreen> {
 
   Future<void> _copy(String text, bool isSeed) async {
     await Clipboard.setData(ClipboardData(text: text));
+    _clipTimer?.cancel();
+    _clipTimer = Timer(const Duration(seconds: 30), () async {
+      try {
+        final cur = await Clipboard.getData(Clipboard.kTextPlain);
+        final t = cur?.text;
+        if (t == null || t.isEmpty || t == text) {
+          await Clipboard.setData(const ClipboardData(text: ''));
+        }
+      } catch (_) {}
+    });
     HapticFeedback.selectionClick();
     if (!mounted) return;
     setState(() {
@@ -263,6 +316,7 @@ class _SeedVaultScreenState extends State<SeedVaultScreen> {
             maxLines: 3,
             autocorrect: false,
             enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
             keyboardType: TextInputType.multiline,
             decoration: InputDecoration(
               border: InputBorder.none,
@@ -282,6 +336,7 @@ class _SeedVaultScreenState extends State<SeedVaultScreen> {
                   obscureText: !_showPassInput,
                   autocorrect: false,
                   enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     isDense: true,

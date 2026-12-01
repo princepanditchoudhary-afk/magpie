@@ -50,6 +50,15 @@ class _PinEntryViewState extends State<PinEntryView>
 
   Future<void> _tap(String d) async {
     if (_busy || _pin.length >= AppLock.pinLength) return;
+    if (AppLock.lockSecondsLeft() > 0) {
+      HapticFeedback.heavyImpact();
+      setState(() {
+        _pin = '';
+        _error = true;
+      });
+      _shake.forward(from: 0);
+      return;
+    }
     HapticFeedback.selectionClick();
     setState(() {
       _pin += d;
@@ -155,7 +164,7 @@ class _PinEntryViewState extends State<PinEntryView>
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40),
           child: Text(
-            _error ? 'Incorrect PIN. Try again.' : widget.subtitle,
+            _error ? AppLock.errorMessage() : widget.subtitle,
             textAlign: TextAlign.center,
             style: AppText.caption(
               color: _error ? AppColors.badgeRed : AppColors.textSecondary,

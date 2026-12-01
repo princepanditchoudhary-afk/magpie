@@ -11,13 +11,30 @@ class AppLock {
   static const String _kBio = 'magpie_app_lock_bio_v1';
   static final LocalAuthentication _auth = LocalAuthentication();
   static String? _pin;
+  static const String _kFails = 'magpie_app_lock_fails_v1';
+  static const String _kLockUntil = 'magpie_app_lock_until_v1';
+  static int _fails = 0;
+  static int _lockUntil = 0;
   static final ValueNotifier<bool> enabled = ValueNotifier<bool>(false);
   static final ValueNotifier<bool> biometricEnabled =
       ValueNotifier<bool>(false);
 
+  static Future<String?> _readRetry(String key) async {
+    for (var i = 0; i < 2; i++) {
+      try {
+        return await _storage.read(key: key);
+      } catch (_) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+    }
+    return _storage.read(key: key);
+  }
+
   static Future<void> init() async {
     try {
-      _pin = await _storage.read(key: _kPin);
+      _pin = await _readRetry(_kPin);
+      _fails = int.tryParse(await _readRetry(_kFails) ?? '') ?? 0;
+      _lockUntil = int.tryParse(await _readRetry(_kLockUntil) ?? '') ?? 0;
       enabled.value = _pin != null && _pin!.length == pinLength;
       final bio = await _storage.read(key: _kBio);
       biometricEnabled.value = enabled.value && bio == '1';
@@ -28,12 +45,62 @@ class AppLock {
     }
   }
 
-  static bool verify(String pin) => _pin != null && pin == _pin;
+  static int lockSecondsLeft() {
+    var left = _lockUntil - DateTime.now().millisecondsSinceEpoch;
+    if (left > 3600000) left = 3600000;
+    return left <= 0 ? 0 : (left / 1000).ceil();
+  }
+
+  static String errorMessage() {
+    final s = lockSecondsLeft();
+    if (s <= 0) return 'Incorrect PIN. Try again.';
+    if (s >= 60) {
+      return 'Too many attempts. Try again in ${(s / 60).ceil()} min.';
+    }
+    return 'Too many attempts. Try again in ${s}s.';
+  }
+
+  static int _lockMillisFor(int fails) {
+    if (fails < 5) return 0;
+    if (fails == 5) return 30 * 1000;
+    if (fails == 6) return 60 * 1000;
+    if (fails == 7) return 5 * 60 * 1000;
+    if (fails == 8) return 15 * 60 * 1000;
+    return 60 * 60 * 1000;
+  }
+
+  static Future<void> _persistFails() async {
+    try {
+      await _storage.write(key: _kFails, value: '$_fails');
+      await _storage.write(key: _kLockUntil, value: '$_lockUntil');
+    } catch (_) {}
+  }
+
+  static bool verify(String pin) {
+    if (_pin == null) return false;
+    if (lockSecondsLeft() > 0) return false;
+    if (pin == _pin) {
+      if (_fails != 0 || _lockUntil != 0) {
+        _fails = 0;
+        _lockUntil = 0;
+        _persistFails();
+      }
+      return true;
+    }
+    _fails++;
+    final ms = _lockMillisFor(_fails);
+    _lockUntil = ms == 0 ? 0 : DateTime.now().millisecondsSinceEpoch + ms;
+    _persistFails();
+    return false;
+  }
 
   static Future<bool> setPin(String pin) async {
     try {
       await _storage.write(key: _kPin, value: pin);
       _pin = pin;
+      _fails = 0;
+      _lockUntil = 0;
+      _persistFails();
       enabled.value = true;
       return true;
     } catch (_) {
@@ -45,6 +112,10 @@ class AppLock {
     try {
       await _storage.delete(key: _kPin);
       await _storage.delete(key: _kBio);
+      await _storage.delete(key: _kFails);
+      await _storage.delete(key: _kLockUntil);
+      _fails = 0;
+      _lockUntil = 0;
       _pin = null;
       enabled.value = false;
       biometricEnabled.value = false;
