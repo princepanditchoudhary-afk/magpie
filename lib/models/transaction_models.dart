@@ -225,3 +225,22 @@ const List<Txn> kSampleTxns = [
   Txn(id: 'crypto_usdt_in', iconKey: 'crypto', title: 'USDT Received', subtitle: 'Nov 8 \u00b7 1:30 PM', amount: 500.00, type: ExpenseType.income, category: TxnCategory.crypto, cardLabel: _v7845),
   Txn(id: 'crypto_btc_buy', iconKey: 'crypto', title: 'Bought BTC', subtitle: 'Nov 7 \u00b7 9:10 PM', amount: 750.00, type: ExpenseType.expense, category: TxnCategory.crypto, cardLabel: _v9312),
 ];
+
+const List<Txn> kExtraSampleTxns = [
+  Txn(id: 'x_usdt_in', iconKey: 'usdt', title: 'USDT Received', subtitle: 'Dec 1 \u00b7 8:40 AM', amount: 1250.00, type: ExpenseType.income, category: TxnCategory.crypto, cardLabel: _v9312, note: 'TRC20 \u00b7 P2P payment'),
+  Txn(id: 'x_reliance_buy', iconKey: 'stock', title: 'Reliance Shares Bought', subtitle: 'Dec 1 \u00b7 8:15 AM', amount: 14820.00, type: ExpenseType.expense, category: TxnCategory.stock, cardLabel: _v7845, currency: 'INR', note: '5 shares'),
+  Txn(id: 'x_binance_p2p', iconKey: 'usdt', title: 'Binance P2P USDT Sold', subtitle: 'Nov 30 \u00b7 8:30 PM', amount: 41500.00, type: ExpenseType.income, category: TxnCategory.crypto, cardLabel: _v9312, currency: 'INR', note: 'USDT \u2192 INR'),
+  Txn(id: 'x_usdt_out', iconKey: 'usdt', title: 'USDT Payment Sent', subtitle: 'Nov 30 \u00b7 7:10 PM', amount: 300.00, type: ExpenseType.expense, category: TxnCategory.crypto, cardLabel: _m2585, note: 'TRC20 \u00b7 supplier payment'),
+  Txn(id: 'x_eth_buy', iconKey: 'crypto', title: 'ETH Bought', subtitle: 'Nov 30 \u00b7 5:45 PM', amount: 420.00, type: ExpenseType.expense, category: TxnCategory.crypto, cardLabel: _v9312),
+  Txn(id: 'x_nifty_put_profit', iconKey: 'option', title: 'NIFTY PUT Profit', subtitle: 'Nov 30 \u00b7 3:20 PM', amount: 9600.00, type: ExpenseType.income, category: TxnCategory.fno, cardLabel: _v9312, currency: 'INR', note: 'NIFTY 24400 PE'),
+  Txn(id: 'x_banknifty_call', iconKey: 'option', title: 'BANKNIFTY CALL Bought', subtitle: 'Nov 30 \u00b7 2:05 PM', amount: 6500.00, type: ExpenseType.expense, category: TxnCategory.fno, cardLabel: _v7845, currency: 'INR', note: 'BANKNIFTY 52500 CE'),
+  Txn(id: 'x_tata_motors', iconKey: 'stock', title: 'Tata Motors Bought', subtitle: 'Nov 30 \u00b7 12:30 PM', amount: 9250.00, type: ExpenseType.expense, category: TxnCategory.stock, cardLabel: _v7845, currency: 'INR', note: '10 shares'),
+  Txn(id: 'x_infosys_sell', iconKey: 'stock', title: 'Infosys Shares Sold', subtitle: 'Nov 30 \u00b7 11:10 AM', amount: 22300.00, type: ExpenseType.income, category: TxnCategory.stock, cardLabel: _v9312, currency: 'INR'),
+  Txn(id: 'x_tcs_buy', iconKey: 'stock', title: 'TCS Shares Bought', subtitle: 'Nov 30 \u00b7 10:25 AM', amount: 12450.00, type: ExpenseType.expense, category: TxnCategory.stock, cardLabel: _v9312, currency: 'INR', note: '3 shares'),
+  Txn(id: 'x_tatasteel_div', iconKey: 'dividend', title: 'Tata Steel Dividend', subtitle: 'Nov 30 \u00b7 9:40 AM', amount: 780.00, type: ExpenseType.income, category: TxnCategory.stock, cardLabel: _v7845, currency: 'INR'),
+  Txn(id: 'x_sol_profit', iconKey: 'crypto', title: 'SOL Trade Profit', subtitle: 'Nov 29 \u00b7 8:00 PM', amount: 185.00, type: ExpenseType.income, category: TxnCategory.crypto, cardLabel: _v9312),
+  Txn(id: 'x_nifty_put_loss', iconKey: 'option', title: 'NIFTY PUT Loss', subtitle: 'Nov 29 \u00b7 6:40 PM', amount: 3200.00, type: ExpenseType.expense, category: TxnCategory.fno, cardLabel: _m2585, currency: 'INR', note: 'NIFTY 24300 PE'),
+  Txn(id: 'x_sbi_sip', iconKey: 'fund', title: 'SBI Mutual Fund SIP', subtitle: 'Nov 29 \u00b7 4:00 PM', amount: 5000.00, type: ExpenseType.expense, category: TxnCategory.mutualFund, cardLabel: _v9312, currency: 'INR', note: 'Monthly SIP'),
+  Txn(id: 'x_gold_etf', iconKey: 'gold', title: 'Gold ETF Bought', subtitle: 'Nov 29 \u00b7 1:15 PM', amount: 7500.00, type: ExpenseType.expense, category: TxnCategory.etf, cardLabel: _v7845, currency: 'INR'),
+  Txn(id: 'x_hdfc_div', iconKey: 'dividend', title: 'HDFC Bank Dividend', subtitle: 'Nov 29 \u00b7 11:00 AM', amount: 2100.00, type: ExpenseType.income, category: TxnCategory.stock, cardLabel: _v9312, currency: 'INR'),
+];

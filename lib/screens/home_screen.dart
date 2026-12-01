@@ -12,11 +12,11 @@ import '../core/app_colors.dart';
 import '../core/app_text.dart';
 import '../widgets/card_stack.dart';
 import '../widgets/quick_actions.dart';
-import '../widgets/expense_tile.dart';
 import '../models/wallet_models.dart';
 import '../widgets/add_card_sheet.dart';
 import '../widgets/edit_card_sheet.dart';
 import '../models/transaction_models.dart';
+import '../widgets/txn_row.dart';
 import 'all_transactions_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/quick_action_sheets.dart';
@@ -434,16 +434,35 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 32),
                     FadeSlideIn(delay: 260, child: _buildExpensesHeader()),
                     const SizedBox(height: 14),
-                    ..._txns.take(5).toList().asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final expense = entry.value.toExpense();
-                      return ExpenseTile(
-                        expense: expense,
-                        index: index,
-                        onDismissed: () => setState(() => _txns.removeWhere((t) => t.id == entry.value.id)),
-                        onTap: () => _openTxnDetail(entry.value),
-                      );
-                    }),
+                    if (_txns.isNotEmpty)
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                              color: const Color(0x0F000000), width: 0.5),
+                          boxShadow: AppColors.softShadow,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: Column(
+                            children: [
+                              for (final entry
+                                  in _txns.take(5).toList().asMap().entries)
+                                GroupedTxnRow(
+                                  txn: entry.value,
+                                  index: entry.key,
+                                  isLast: entry.key ==
+                                      (_txns.length < 5 ? _txns.length : 5) - 1,
+                                  onDismissed: () => setState(() => _txns
+                                      .removeWhere(
+                                          (x) => x.id == entry.value.id)),
+                                  onTap: () => _openTxnDetail(entry.value),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 120),
                   ]),
                 ),

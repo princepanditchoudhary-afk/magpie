@@ -252,12 +252,32 @@ class WalletStore {
         .toList();
   }
 
+  static const String _kSeedV2 = 'vortx_txns_seed_v2';
+
   static Future<List<Txn>?> loadSavedTxns() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kTxnsKey);
-    if (raw == null) return null;
-    final list = jsonDecode(raw) as List<dynamic>;
-    return list.map((e) => Txn.fromJson(e as Map<String, dynamic>)).toList();
+    final seeded = prefs.getBool(_kSeedV2) ?? false;
+    if (raw == null && seeded) return null;
+    final list = raw == null
+        ? List<Txn>.of(kSampleTxns)
+        : (jsonDecode(raw) as List<dynamic>)
+            .map((e) => Txn.fromJson(e as Map<String, dynamic>))
+            .toList();
+    if (!seeded) {
+      final have = list.map((t) => t.id).toSet();
+      final extras =
+          kExtraSampleTxns.where((t) => !have.contains(t.id)).toList();
+      var at = list.indexWhere((t) => !t.id.startsWith('txn_'));
+      if (at < 0) at = list.length;
+      list.insertAll(at, extras);
+      await prefs.setBool(_kSeedV2, true);
+      await prefs.setString(
+        _kTxnsKey,
+        jsonEncode(list.map((e) => e.toJson()).toList()),
+      );
+    }
+    return list;
   }
 
   static Future<void> saveTxns(List<Txn> txns) async {
@@ -277,6 +297,7 @@ class WalletStore {
     await prefs.remove(_kProfileKey);
     await prefs.remove(_kHapticsKey);
     await prefs.remove(_kTxnsKey);
+    await prefs.remove(_kSeedV2);
 
     try {
       final docDir = await getApplicationDocumentsDirectory();
