@@ -364,7 +364,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     const SizedBox(height: 20),
-                    _buildHeader(),
+                    FadeSlideIn(child: _buildHeader()),
                     const SizedBox(height: 28),
                     FadeSlideIn(delay: 100, child: ReverseDark(child: CardStack(
                       cards: _mutableCards,
