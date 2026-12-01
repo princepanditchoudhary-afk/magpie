@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'seed_vault_screen.dart';
 import '../widgets/fade_slide_in.dart';
 import '../widgets/app_lifecycle_saver.dart';
@@ -72,6 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     themeModeNotifier.removeListener(_onThemeChanged);
+    _saveTimer?.cancel();
+    _writeIfChanged();
     super.dispose();
   }
 
@@ -103,7 +106,15 @@ class _HomeScreenState extends State<HomeScreen> {
     _persist();
   }
 
+  Timer? _saveTimer;
+
   void _persist() {
+    if (!_loaded) return;
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 700), _writeIfChanged);
+  }
+
+  void _writeIfChanged() {
     if (!_loaded) return;
     final snap = _snapshot();
     if (snap == _lastSaved) return;
@@ -113,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _flushSave() {
+    _saveTimer?.cancel();
     if (!_loaded) return;
     _lastSaved = _snapshot();
     WalletStore.saveCards(_mutableCards);
