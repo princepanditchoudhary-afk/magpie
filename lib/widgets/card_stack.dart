@@ -241,6 +241,7 @@ class _CardWidget extends StatelessWidget {
               Image.file(
                 File(card.photoPath!),
                 fit: BoxFit.cover,
+                cacheWidth: 1080,
               ),
               Container(
                 decoration: BoxDecoration(

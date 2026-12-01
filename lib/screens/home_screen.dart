@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 import 'seed_vault_screen.dart';
 import '../widgets/fade_slide_in.dart';
 import '../widgets/app_lifecycle_saver.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_colors.dart';
 import '../core/app_text.dart';
 import '../widgets/card_stack.dart';
@@ -22,6 +24,7 @@ import '../widgets/floating_nav_bar.dart';
 import 'stats_screen.dart';
 import '../core/app_settings.dart';
 import '../widgets/loading_sheet.dart';
+import '../widgets/image_source_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -108,6 +111,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Timer? _saveTimer;
 
+  String? _profilePhotoPath;
+  static const String _profilePhotoKey = 'magpie_profile_photo_v1';
+
   void _persist() {
     if (!_loaded) return;
     _saveTimer?.cancel();
@@ -161,7 +167,51 @@ class _HomeScreenState extends State<HomeScreen> {
     _mutableCards = List.from(_cards);
     _txns = List.of(kSampleTxns);
     _loadSaved();
+    _loadProfilePhoto();
     themeModeNotifier.addListener(_onThemeChanged);
+  }
+
+  Future<void> _loadProfilePhoto() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final path = prefs.getString(_profilePhotoKey);
+      if (!mounted) return;
+      if (path != null && path.isNotEmpty && File(path).existsSync()) {
+        setState(() => _profilePhotoPath = path);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveProfilePhoto(String? path) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (path == null || path.isEmpty) {
+        await prefs.remove(_profilePhotoKey);
+      } else {
+        await prefs.setString(_profilePhotoKey, path);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _pickProfilePhoto() async {
+    HapticFeedback.selectionClick();
+    final hasPhoto = _profilePhotoPath != null && _profilePhotoPath!.isNotEmpty;
+    final picked = await showPickPhotoFlow(
+      context,
+      prefix: 'profile',
+      hasExistingPhoto: hasPhoto,
+      previousPhotoPath: _profilePhotoPath,
+      onRemovePhoto: () {
+        if (!mounted) return;
+        setState(() => _profilePhotoPath = null);
+        _saveProfilePhoto(null);
+      },
+    );
+    if (!mounted) return;
+    if (picked != null && picked.isNotEmpty) {
+      setState(() => _profilePhotoPath = picked);
+      _saveProfilePhoto(picked);
+    }
   }
 
   void _openAddCard() {
@@ -494,10 +544,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(width: 10),
           GestureDetector(
-            onTap: () => SettingsScreen.open(context),
+            onTap: _pickProfilePhoto,
             child: Container(
               width: 46,
               height: 46,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -508,9 +559,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 border: Border.all(color: AppColors.surface, width: 2),
                 boxShadow: AppColors.purpleShadow,
               ),
-              child: Center(
-                child: Text('D', style: AppText.button()),
-              ),
+              child: _profilePhotoPath == null
+                  ? Center(child: Text('D', style: AppText.button()))
+                  : Image.file(
+                      File(_profilePhotoPath!),
+                      fit: BoxFit.cover,
+                      width: 46,
+                      height: 46,
+                      cacheWidth: 138,
+                      errorBuilder: (_, __, ___) =>
+                          Center(child: Text('D', style: AppText.button())),
+                    ),
             ),
           ),
         ],
