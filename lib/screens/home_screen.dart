@@ -404,12 +404,12 @@ class _HomeScreenState extends State<HomeScreen> {
             physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 6),
                     FadeSlideIn(child: _buildHeader()),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 12),
                     FadeSlideIn(delay: 100, child: ReverseDark(child: CardStack(
                       cards: _mutableCards,
                       onAddCard: _openAddCard,
@@ -418,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onCycleFrontToBack: _cycleFrontToBack,
                       onDragStateChanged: (v) => setState(() => _dragging = v),
                     ))),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 18),
                     FadeSlideIn(delay: 180, child: AnimatedOpacity(
                       opacity: _dragging ? 0.0 : 1.0,
                       duration: const Duration(milliseconds: 250),
@@ -431,7 +431,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTopUp: _openTopUp,
                       onMore: _openMore,
                     )))),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 18),
                     FadeSlideIn(delay: 260, child: _buildExpensesHeader()),
                     const SizedBox(height: 14),
                     if (_txns.isNotEmpty)

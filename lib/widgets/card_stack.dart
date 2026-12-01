@@ -106,8 +106,8 @@ class _CardStackState extends State<CardStack> {
     }
 
     final count = widget.cards.length;
-    const double cardH = 216.0;
-    const double peek = 42.0;
+    const double cardH = 196.0;
+    const double peek = 36.0;
     final double totalH = cardH + (count - 1) * peek;
 
     // Cards are ordered from back (0) to front (count - 1)
