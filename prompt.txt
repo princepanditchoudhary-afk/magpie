@@ -1,0 +1,10 @@
+Fix only the UI layout/spacing of this Flutter app (magpie). Do NOT change any card animation, app logic or data.
+
+1. Too much empty white space below the "Hello" header and above the cards. Reduce top padding/SizedBox heights and move the card section up.
+2. Make the card section slightly smaller (about 10-15% less height) and move it up so it does not hang low. Keep the card animation exactly as is.
+3. Too much empty space on the left and right. Use minimal horizontal padding (12-16px) so content and icons fill the width evenly and fit an Android phone.
+4. Sections like "All View / Manage Expenses": make them full width, with the "View All" label at the far right of the same row. Slightly increase section heights to fill the screen.
+5. Bottom nav icons: even spacing, minimal gaps.
+6. Use MediaQuery/Expanded/Flexible so the layout fits any Android screen, and keep content scrollable.
+7. Navigation: do not push a new page on each tab tap. Use one Scaffold with PageView (or IndexedStack + AnimatedSwitcher) with a slide transition (300ms, Curves.easeInOut) and horizontal swipe. Keep each tab's state alive.
+Edit the project files directly.
