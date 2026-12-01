@@ -150,6 +150,50 @@ class SettingsScreen extends StatelessWidget {
                             padding: EdgeInsets.symmetric(vertical: 12),
                             child: Divider(height: 1, color: AppColors.divider),
                           ),
+                          ValueListenableBuilder<bool>(
+                            valueListenable: AppLock.biometricEnabled,
+                            builder: (context, bio, _) => Row(
+                              children: [
+                                _iconCircle(Icons.fingerprint_rounded,
+                                    AppColors.incomeGreen),
+                                const SizedBox(width: 12),
+                                _label('Fingerprint',
+                                    'Unlock without typing the PIN'),
+                                Switch.adaptive(
+                                  value: bio,
+                                  activeColor: AppColors.purple,
+                                  onChanged: (v) async {
+                                    HapticFeedback.selectionClick();
+                                    if (!v) {
+                                      await AppLock.setBiometric(false);
+                                      return;
+                                    }
+                                    final avail =
+                                        await AppLock.biometricAvailable();
+                                    if (!avail) {
+                                      if (!context.mounted) return;
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                              'Set up a fingerprint in your phone settings first.'),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    final ok =
+                                        await AppLock.authenticateBiometric(
+                                            'Confirm your fingerprint');
+                                    if (ok) await AppLock.setBiometric(true);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(height: 1, color: AppColors.divider),
+                          ),
                           PressScale(
                             onTap: () async {
                               final ok = await PinVerifyScreen.open(context);

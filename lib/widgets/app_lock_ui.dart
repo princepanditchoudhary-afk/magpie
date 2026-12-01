@@ -11,6 +11,7 @@ class PinEntryView extends StatefulWidget {
   final String subtitle;
   final Future<bool> Function(String pin) onSubmit;
   final VoidCallback? onCancel;
+  final Future<void> Function()? onBiometric;
 
   const PinEntryView({
     super.key,
@@ -18,6 +19,7 @@ class PinEntryView extends StatefulWidget {
     required this.subtitle,
     required this.onSubmit,
     this.onCancel,
+    this.onBiometric,
   });
 
   @override
@@ -114,7 +116,13 @@ class _PinEntryViewState extends State<PinEntryView>
         _row([_key('4'), _key('5'), _key('6')]),
         _row([_key('7'), _key('8'), _key('9')]),
         _row([
-          _circle(),
+          widget.onBiometric == null
+              ? _circle()
+              : _circle(
+                  child: const Icon(Icons.fingerprint_rounded,
+                      color: AppColors.purple, size: 30),
+                  onTap: () => widget.onBiometric!(),
+                ),
           _key('0'),
           _circle(
             child: const Icon(Icons.backspace_outlined,
@@ -215,6 +223,7 @@ class AppLockGate extends StatefulWidget {
 
 class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   bool _locked = AppLock.enabled.value;
+  bool _bioBusy = false;
   DateTime? _pausedAt;
   static const Duration _grace = Duration(seconds: 15);
 
@@ -223,6 +232,18 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AppLock.enabled.addListener(_onEnabledChanged);
+    if (_locked) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
+    }
+  }
+
+  Future<void> _tryBiometric() async {
+    if (!mounted || !_locked || _bioBusy) return;
+    if (!AppLock.biometricEnabled.value) return;
+    _bioBusy = true;
+    final ok = await AppLock.authenticateBiometric('Unlock Magpie');
+    _bioBusy = false;
+    if (ok && mounted) setState(() => _locked = false);
   }
 
   @override
@@ -250,6 +271,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
           !_locked &&
           DateTime.now().difference(t) >= _grace) {
         setState(() => _locked = true);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
       }
     }
   }
@@ -269,6 +291,8 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                   child: PinEntryView(
                     title: 'Enter PIN',
                     subtitle: 'Unlock Magpie',
+                    onBiometric:
+                        AppLock.biometricEnabled.value ? _tryBiometric : null,
                     onSubmit: (p) async {
                       if (AppLock.verify(p)) {
                         setState(() => _locked = false);
