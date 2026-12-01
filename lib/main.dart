@@ -6,6 +6,7 @@ import 'core/app_lock.dart';
 import 'core/app_settings.dart';
 import 'screens/splash_screen.dart';
 import 'widgets/app_lock_ui.dart';
+import 'widgets/app_icons.dart';
 
 final GlobalKey _gateKey = GlobalKey();
 
@@ -21,6 +22,7 @@ Future<void> main() async {
   } catch (_) {}
   await initAppSettings();
   await AppLock.init();
+  await AppIconStore.load();
   runApp(const MagpieApp());
 }
 

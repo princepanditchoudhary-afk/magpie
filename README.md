@@ -8,6 +8,12 @@ A clean, premium iOS-styled fintech wallet app built with Flutter. Manage multip
 
 ---
 
+## 📲 Download
+
+Get the latest Android app from the [Releases page](https://github.com/princepanditchoudhary-afk/magpie/releases). Download `app-release.apk`, open it on your phone and allow installing from this source when Android asks.
+
+---
+
 ## ✨ Features
 
 - **Minimal Brand Identity** — Matte black (`#0A0A0A`) splash screen with custom vector `LogoMark` painter and `VORTX` wordmark.
@@ -15,6 +21,11 @@ A clean, premium iOS-styled fintech wallet app built with Flutter. Manage multip
 - **Quick Actions** — Send, Request, TopUp, More with scale haptic feedback.
 - **Expense Tracker** — Colour-coded expense tiles with categories, dates & amounts.
 - **Add Card Sheet** — Bottom sheet with auto-formatted card number (4-4-4-4), MM/YY expiry, CVV. Button stays grey until all fields are valid, then turns purple. New card slides into the stack.
+- **Seed Vault** — Keep multiple wallet seed phrases and passwords in one PIN-protected vault, stored with the Android Keystore.
+- **App Lock** — 4-digit PIN with a wait time after wrong attempts, plus fingerprint unlock.
+- **Dark Mode** — Full dark theme that keeps the brand colours.
+- **Photos** — Set your own profile photo on the home screen and add a photo to any card.
+- **iOS-style motion** — Cupertino icons, smooth entrance animations, fade page transitions and haptic feedback.
 
 ## 🎨 Design
 
@@ -74,19 +85,12 @@ lib/
 
 ---
 
-## 📸 Screenshots
+## 🔒 Privacy & Security
 
-> _Coming soon — run the app and take screenshots!_
-
-| Splash | Home | Add Card |
-|--------|------|----------|
-| ![](screenshots/splash.png) | ![](screenshots/home.png) | ![](screenshots/add_card.png) |
-
----
-
-## ⚠️ Note
-
-This app uses **dummy data only** — no backend, no real card data is stored or transmitted. Safe to demo.
+- Your cards and transactions are stored locally on your device.
+- Seed phrases, wallet passwords and your app PIN are kept in secure storage backed by the Android Keystore.
+- Screenshots and screen recording are blocked inside the app, and Android backup is turned off.
+- Uninstalling the app removes its data from the phone, so always keep your own written copy of your seed phrase.
 
 ---
 

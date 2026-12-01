@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/app_colors.dart';
+import '../core/app_settings.dart';
+import '../widgets/app_icons.dart';
 import 'home_screen.dart';
 
 class _Bill {
@@ -123,6 +125,17 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          Opacity(
+                            opacity: title,
+                            child: ReverseDark(
+                              child: ValueListenableBuilder<AppIconStyle>(
+                                valueListenable: AppIconStore.style,
+                                builder: (_, st, __) =>
+                                    AppIconView(style: st, size: 92),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 22),
                           Opacity(
                             opacity: title,
                             child: Transform.translate(

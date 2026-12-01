@@ -6,6 +6,7 @@ import '../core/app_colors.dart';
 import '../core/app_lock.dart';
 import '../core/app_settings.dart';
 import '../core/app_text.dart';
+import '../widgets/app_icons.dart';
 import '../widgets/app_lock_ui.dart';
 import '../widgets/press_scale.dart';
 
@@ -114,6 +115,20 @@ class SettingsScreen extends StatelessWidget {
                       ],
                     );
                   },
+                ),
+              ),
+              _section('App logo'),
+              _card(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _AppIconPicker(),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Pick the logo shown inside the app. The home-screen icon stays the same.',
+                      style: AppText.caption().copyWith(fontSize: 12),
+                    ),
+                  ],
                 ),
               ),
               _section('Security'),
@@ -272,6 +287,66 @@ const Padding(
           ),
         ),
       ),
+    );
+  }
+}
+
+
+class _AppIconPicker extends StatelessWidget {
+  const _AppIconPicker();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<AppIconStyle>(
+      valueListenable: AppIconStore.style,
+      builder: (context, current, _) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: AppIconStyle.values.map((s) {
+            final selected = s == current;
+            return Expanded(
+              child: PressScale(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  AppIconStore.set(s);
+                },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color:
+                              selected ? AppColors.purple : Colors.transparent,
+                          width: 2,
+                        ),
+                      ),
+                      child: ReverseDark(
+                        child: AppIconView(style: s, size: 56),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      appIconLabel(s),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppText.caption(
+                        color: selected
+                            ? AppColors.purple
+                            : AppColors.textSecondary,
+                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
     );
   }
 }
