@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
+import '../widgets/fade_route.dart';
 import 'package:flutter/services.dart';
 import '../core/app_colors.dart';
 import '../core/app_text.dart';
@@ -197,7 +198,7 @@ class AllTransactionsScreen extends StatefulWidget {
     required ValueChanged<List<Txn>> onChanged,
   }) {
     return Navigator.of(context).push(
-      CupertinoPageRoute<void>(
+      FadePageRoute<void>(
         builder: (_) => AllTransactionsScreen(
           txns: txns,
           cards: cards,
