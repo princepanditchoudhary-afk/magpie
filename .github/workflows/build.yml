@@ -82,20 +82,26 @@ jobs:
           grep -n USE_BIOMETRIC android/app/src/main/AndroidManifest.xml
           grep -rn "minSdk" android/app/build.gradle*
 
+      - name: Allow internet in release (fonts)
+        run: |
+          grep -q android.permission.INTERNET android/app/src/main/AndroidManifest.xml || \
+            sed -i '0,/<application/s|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          grep -n "uses-permission" android/app/src/main/AndroidManifest.xml
+
       - name: Build APK
-        run: flutter build apk --debug
+        run: flutter build apk --release
 
       - name: Verify APK
         run: |
-          test -s build/app/outputs/flutter-apk/app-debug.apk
-          ls -lh build/app/outputs/flutter-apk/app-debug.apk
-          sha256sum build/app/outputs/flutter-apk/app-debug.apk
+          test -s build/app/outputs/flutter-apk/app-release.apk
+          ls -lh build/app/outputs/flutter-apk/app-release.apk
+          sha256sum build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v5
         with:
           name: VORTX-APK
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
 
       - name: Publish direct APK download
@@ -104,7 +110,7 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: VORTX APK Build ${{ github.run_number }}
-          files: build/app/outputs/flutter-apk/app-debug.apk
+          files: build/app/outputs/flutter-apk/app-release.apk
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
