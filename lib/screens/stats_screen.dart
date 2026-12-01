@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/fade_route.dart';
 import '../core/app_colors.dart';
 import '../core/app_text.dart';
 import '../models/transaction_models.dart';
@@ -11,7 +12,7 @@ class StatsScreen extends StatelessWidget {
 
   static Future<void> open(BuildContext context, {required List<Txn> txns}) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => StatsScreen(txns: txns)),
+      FadePageRoute<void>(builder: (_) => StatsScreen(txns: txns)),
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
+import '../widgets/fade_route.dart';
 import 'package:flutter/services.dart';
 import '../core/app_colors.dart';
 import '../core/app_lock.dart';
@@ -13,7 +14,7 @@ class SettingsScreen extends StatelessWidget {
 
   static Future<void> open(BuildContext context) {
     return Navigator.of(context).push(
-      CupertinoPageRoute<void>(builder: (_) => const SettingsScreen()),
+      FadePageRoute<void>(builder: (_) => const SettingsScreen()),
     );
   }
 
