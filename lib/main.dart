@@ -41,7 +41,14 @@ class MagpieApp extends StatelessWidget {
         splashFactory: NoSplash.splashFactory,
         highlightColor: Colors.transparent,
         useMaterial3: true,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: <TargetPlatform, PageTransitionsBuilder>{
+            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
+        ),
       ),
+      scrollBehavior: const _IosScrollBehavior(),
       builder: (context, child) {
         final body = AppLockGate(
           key: _gateKey,
@@ -57,7 +64,23 @@ class MagpieApp extends StatelessWidget {
           },
         );
       },
-      home: const ReverseDark(child: SplashScreen()),
+      home: const SplashScreen(),
     );
   }
+}
+
+class _IosScrollBehavior extends MaterialScrollBehavior {
+  const _IosScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) =>
+      child;
 }
