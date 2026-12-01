@@ -14,6 +14,8 @@ import 'all_transactions_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/quick_action_sheets.dart';
 import '../core/wallet_store.dart';
+import '../widgets/floating_nav_bar.dart';
+import 'stats_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -231,6 +233,30 @@ class _HomeScreenState extends State<HomeScreen> {
     if (r is Txn) setState(() => _txns.insert(0, r));
   }
 
+  Widget _withNav(Widget content) {
+    final bottom = MediaQuery.of(context).padding.bottom;
+    return Stack(
+      children: [
+        content,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: bottom + 14,
+          child: Center(
+            child: FloatingNavBar(
+              selectedIndex: 0,
+              onSelect: (i) {
+                if (i == 1) _openAllTransactions();
+                if (i == 2) StatsScreen.open(context, txns: _txns);
+                if (i == 3) SettingsScreen.open(context);
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   void _bringToFront(WalletCard card) {
     setState(() {
       _mutableCards.removeWhere((item) => item.id == card.id);
@@ -278,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: SafeArea(
+        body: _withNav(SafeArea(
           child: CustomScrollView(
             physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
             slivers: [
@@ -323,13 +349,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: () => _openTxnDetail(entry.value),
                       );
                     }),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 120),
                   ]),
                 ),
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

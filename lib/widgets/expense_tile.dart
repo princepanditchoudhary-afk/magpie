@@ -28,25 +28,25 @@ class ExpenseTile extends StatelessWidget {
     switch (iconKey) {
       case 'grocery':
         return (
-          icon: Icons.local_grocery_store_rounded,
+          icon: Icons.shopping_cart_outlined,
           fg: AppColors.purple,
           bg: AppColors.purpleSoft,
         );
       case 'food':
         return (
-          icon: Icons.restaurant_rounded,
+          icon: Icons.restaurant_outlined,
           fg: AppColors.amber,
           bg: AppColors.pendingAmberSoft,
         );
       case 'taxi':
         return (
-          icon: Icons.local_taxi_rounded,
+          icon: Icons.local_taxi_outlined,
           fg: AppColors.teal,
           bg: const Color(0xFFE5F5F3),
         );
       case 'media':
         return (
-          icon: Icons.movie_filter_rounded,
+          icon: Icons.movie_filter_outlined,
           fg: AppColors.badgeRed,
           bg: AppColors.badgeRedSoft,
         );
@@ -58,7 +58,7 @@ class ExpenseTile extends StatelessWidget {
         );
       case 'request':
         return (
-          icon: Icons.schedule_rounded,
+          icon: Icons.schedule_outlined,
           fg: AppColors.pendingAmber,
           bg: AppColors.pendingAmberSoft,
         );
@@ -73,7 +73,7 @@ class ExpenseTile extends StatelessWidget {
         return (
           icon: type == ExpenseType.income
               ? Icons.arrow_downward_rounded
-              : Icons.receipt_long_rounded,
+              : Icons.receipt_long_outlined,
           fg: AppColors.purple,
           bg: AppColors.purpleSoft,
         );
@@ -154,12 +154,12 @@ class ExpenseTile extends StatelessWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: vis.bg,
-                      borderRadius: BorderRadius.circular(14),
+                      color: const Color(0xFFF2F2F7),
+                      shape: BoxShape.circle,
                     ),
                     child: expense.logoKey != null
                         ? BrandBadge(logoKey: expense.logoKey!, size: 44)
-                        : Icon(vis.icon, color: vis.fg, size: 21),
+                        : Icon(vis.icon, color: AppColors.textPrimary, size: 21),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

@@ -22,43 +22,52 @@ class QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = [
-      (icon: Icons.send_rounded, label: 'Send', onTap: onSend),
-      (icon: Icons.download_rounded, label: 'Request', onTap: onRequest),
-      (icon: Icons.arrow_upward_rounded, label: 'TopUp', onTap: onTopUp),
-      (icon: Icons.more_horiz_rounded, label: 'More', onTap: onMore),
+      (icon: Icons.north_east_rounded, label: 'Send', onTap: onSend),
+      (icon: Icons.south_west_rounded, label: 'Request', onTap: onRequest),
+      (icon: Icons.credit_card_rounded, label: 'TopUp', onTap: onTopUp),
+      (icon: Icons.apps_rounded, label: 'More', onTap: onMore),
     ];
 
-    return Row(
-      children: actions.map((item) {
-        return Expanded(
-          child: PressScale(
-            onTap: item.onTap,
-            haptic: hapticsEnabled,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    shape: BoxShape.circle,
-                    boxShadow: AppColors.softShadow,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Row(
+        children: actions.map((item) {
+          return Expanded(
+            child: PressScale(
+              onTap: item.onTap,
+              haptic: hapticsEnabled,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 54,
+                    height: 54,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF2F2F7),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(item.icon,
+                        color: AppColors.textPrimary, size: 24),
                   ),
-                  child: Icon(item.icon, color: AppColors.purple, size: 25),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  item.label,
-                  style: AppText.caption(color: AppColors.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    item.label,
+                    style: AppText.caption(color: AppColors.textPrimary)
+                        .copyWith(fontWeight: FontWeight.w500),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      }).toList(),
+          );
+        }).toList(),
+      ),
     );
   }
 }
