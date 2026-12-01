@@ -533,7 +533,7 @@ class _EmptyWalletCard extends StatelessWidget {
           Text('No cards in your wallet', style: AppText.titleSmall()),
           const SizedBox(height: 4),
           Text(
-            'Add a demo card to get started.',
+            'Add a card to get started.',
             style: AppText.caption(),
           ),
           const SizedBox(height: 14),

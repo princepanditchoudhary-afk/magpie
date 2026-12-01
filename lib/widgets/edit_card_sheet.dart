@@ -319,7 +319,7 @@ class _EditCardSheetState extends State<EditCardSheet> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: _buildInput(
-                    'Demo Balance (\$)',
+                    'Balance (\$)',
                     _balanceCtrl,
                     const TextInputType.numberWithOptions(decimal: true),
                     formatters: [
