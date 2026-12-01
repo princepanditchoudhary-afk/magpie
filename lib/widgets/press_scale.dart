@@ -39,18 +39,13 @@ class _PressScaleState extends State<PressScale> {
       onTap: widget.onTap == null
           ? null
           : () {
-              if (widget.haptic) HapticFeedback.lightImpact();
+              if (widget.haptic) HapticFeedback.selectionClick();
               widget.onTap!();
             },
-      onLongPress: widget.onLongPress == null
-          ? null
-          : () {
-              if (widget.haptic) HapticFeedback.mediumImpact();
-              widget.onLongPress!();
-            },
+      onLongPress: widget.onLongPress,
       child: AnimatedScale(
-        scale: _pressed ? 0.96 : 1.0,
-        duration: Duration(milliseconds: _pressed ? 90 : 240),
+        scale: _pressed ? 0.94 : 1.0,
+        duration: Duration(milliseconds: _pressed ? 90 : 320),
         curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
         child: widget.child,
       ),

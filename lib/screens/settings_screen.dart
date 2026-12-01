@@ -33,6 +33,7 @@ class SettingsScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0x0F000000), width: 0.5),
           boxShadow: AppColors.softShadow,
         ),
         child: child,

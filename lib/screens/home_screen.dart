@@ -5,6 +5,7 @@ import '../widgets/fade_slide_in.dart';
 import '../widgets/app_lifecycle_saver.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../widgets/success_check.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_colors.dart';
@@ -253,14 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
     HapticFeedback.mediumImpact();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(r.message),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.textPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ));
+    showSuccessCheck(context, r.message);
   }
 
   void _openSend() {
