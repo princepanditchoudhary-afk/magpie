@@ -107,7 +107,7 @@ class ExpenseTile extends StatelessWidget {
       key: ValueKey('anim_${expense.id}'),
       tween: Tween<double>(begin: 0.0, end: 1.0),
       duration: Duration(milliseconds: 350 + (index * 55).clamp(0, 300)),
-      curve: Interval(startDelay, 1.0, curve: Curves.easeOutCubic),
+      curve: Interval(startDelay, 1.0, curve: Curves.easeOutQuint),
       builder: (context, t, child) {
         return Opacity(
           opacity: t.clamp(0.0, 1.0),

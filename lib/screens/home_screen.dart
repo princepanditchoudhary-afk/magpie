@@ -217,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openAddCard() {
     HapticFeedback.lightImpact();
     showModalBottomSheet(
-      sheetAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 380), reverseDuration: Duration(milliseconds: 260), curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic),
+      sheetAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 380), reverseDuration: Duration(milliseconds: 260), curve: Cubic(0.32, 0.72, 0.0, 1.0), reverseCurve: Curves.easeInCubic),
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -372,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openEditCard(WalletCard card) {
     HapticFeedback.lightImpact();
     showModalBottomSheet(
-      sheetAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 380), reverseDuration: Duration(milliseconds: 260), curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic),
+      sheetAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 380), reverseDuration: Duration(milliseconds: 260), curve: Cubic(0.32, 0.72, 0.0, 1.0), reverseCurve: Curves.easeInCubic),
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -468,8 +468,8 @@ class _HomeScreenState extends State<HomeScreen> {
         : (hour < 17 ? 'Good afternoon' : 'Good evening');
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOutCubic,
+      duration: const Duration(milliseconds: 750),
+      curve: Curves.easeOutQuint,
       builder: (context, t, child) => Opacity(
         opacity: t.clamp(0.0, 1.0),
         child: Transform.translate(

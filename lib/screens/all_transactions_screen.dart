@@ -12,7 +12,7 @@ import '../widgets/brand_badge.dart';
 const _sheetAnim = AnimationStyle(
   duration: Duration(milliseconds: 380),
   reverseDuration: Duration(milliseconds: 260),
-  curve: Curves.easeOutCubic,
+  curve: Cubic(0.32, 0.72, 0.0, 1.0),
   reverseCurve: Curves.easeInCubic,
 );
 

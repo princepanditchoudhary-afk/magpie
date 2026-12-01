@@ -10,7 +10,7 @@ class FadePageRoute<T> extends PageRouteBuilder<T> {
               builder(context),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(
-              opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
+              opacity: animation.drive(CurveTween(curve: Curves.easeInOutCubic)),
               child: child,
             );
           },

@@ -44,7 +44,7 @@ class FloatingNavBar extends StatelessWidget {
             onTap: () => onSelect(i),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              curve: Curves.easeOutQuint,
               margin: const EdgeInsets.symmetric(horizontal: 2),
               padding: EdgeInsets.symmetric(
                 horizontal: selected ? 18 : 14,

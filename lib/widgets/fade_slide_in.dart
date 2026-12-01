@@ -21,9 +21,9 @@ class _FadeSlideInState extends State<FadeSlideIn>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 550),
+      duration: const Duration(milliseconds: 650),
     );
-    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic);
+    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOutQuint);
     _slide = Tween<Offset>(
       begin: const Offset(0, 0.05),
       end: Offset.zero,
