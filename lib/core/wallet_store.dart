@@ -125,7 +125,7 @@ class WalletStore {
         AppNotification(
           id: 'n1',
           title: 'Welcome to VORTX',
-          body: 'Your demo wallet is ready. Swipe down on the front card to cycle cards.',
+          body: 'Your wallet is ready. Swipe down on the front card to cycle cards.',
           timeLabel: 'Just now',
           isUnread: true,
         ),

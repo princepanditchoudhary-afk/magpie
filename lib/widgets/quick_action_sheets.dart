@@ -378,14 +378,14 @@ class _MoneySheetState extends State<_MoneySheet> {
         category: TxnCategory.bill,
         cardLabel: maskedCard(card.brand, card.lastFour),
         currency: _currency,
-        note: note.isEmpty ? 'Demo transfer' : note,
+        note: note,
       );
       Navigator.of(context).pop();
       widget.onDone(QuickTxnResult(
         txn: txn,
         cardId: card.id,
         balanceDelta: usd ? -amt : 0,
-        message: 'Recorded $money to $name (demo)',
+        message: 'Sent $money to $name',
       ));
     } else if (_isTopUp) {
       if (card == null) return;
@@ -397,7 +397,7 @@ class _MoneySheetState extends State<_MoneySheet> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           title: Text('Confirm top-up', style: AppText.titleSmall()),
           content: Text(
-            'Add $money to $label via $_source?\n\nThis is a demo. No real money is moved.',
+            'Add $money to $label via $_source?',
             style: AppText.body(),
           ),
           actions: [
@@ -425,14 +425,14 @@ class _MoneySheetState extends State<_MoneySheet> {
         category: TxnCategory.income,
         cardLabel: label,
         currency: _currency,
-        note: 'Demo top-up via $_source. No real money moved.',
+        note: 'Via $_source',
       );
       Navigator.of(context).pop();
       widget.onDone(QuickTxnResult(
         txn: txn,
         cardId: card.id,
         balanceDelta: usd ? amt : 0,
-        message: '$money added (demo)',
+        message: '$money added to your card',
       ));
     } else {
       final txn = Txn(
@@ -445,12 +445,12 @@ class _MoneySheetState extends State<_MoneySheet> {
         category: TxnCategory.income,
         cardLabel: 'Pending request',
         currency: _currency,
-        note: note.isEmpty ? 'Not received yet' : note,
+        note: note,
       );
       Navigator.of(context).pop();
       widget.onDone(QuickTxnResult(
         txn: txn,
-        message: 'Request for $money created. Not received yet.',
+        message: 'Request for $money sent to $name',
       ));
     }
   }
@@ -466,19 +466,19 @@ class _MoneySheetState extends State<_MoneySheet> {
     if (_isSend) {
       icon = Icons.send_rounded;
       title = 'Send Money';
-      subtitle = 'Demo transfer';
-      button = 'Send (demo)';
+      subtitle = 'Send to anyone';
+      button = 'Send';
       nameLabel = 'Recipient name';
       banner =
-          'Demo only. This records a local transaction. No real bank transfer happens.';
+          '';
     } else if (_isTopUp) {
       icon = Icons.arrow_upward_rounded;
       title = 'Add Money';
-      subtitle = 'Demo top-up';
+      subtitle = 'Add to your card';
       button = 'Review & Add';
       nameLabel = '';
       banner =
-          'Demo only. No real card or bank is charged. Only your local card balance changes.';
+          '';
     } else {
       icon = Icons.download_rounded;
       title = 'Request Money';
@@ -498,8 +498,10 @@ class _MoneySheetState extends State<_MoneySheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _banner(banner),
-          const SizedBox(height: 18),
+          if (banner.isNotEmpty) ...[
+            _banner(banner),
+            const SizedBox(height: 18),
+          ],
           if (_needsName) ...[
             _label(nameLabel),
             _input(
