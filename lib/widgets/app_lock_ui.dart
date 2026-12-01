@@ -258,7 +258,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
       setState(() => _faceCard = true);
       return;
     }
-    final ok = await AppLock.authenticateBiometric('Unlock Magpie');
+    final ok = await AppLock.authenticateBiometric('Unlock VORTX');
     _bioBusy = false;
     if (ok && mounted) setState(() => _locked = false);
   }
@@ -316,7 +316,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                 child: SafeArea(
                   child: PinEntryView(
                     title: 'Enter PIN',
-                    subtitle: 'Unlock Magpie',
+                    subtitle: 'Unlock VORTX',
                     onBiometric:
                         (AppLock.biometricEnabled.value || AppLock.faceIdEnabled.value)
                             ? _tryBiometric
@@ -335,7 +335,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
           if (_locked && _faceCard)
             Positioned.fill(
               child: FaceIdOverlay(
-                task: () => AppLock.authenticateBiometric('Unlock Magpie'),
+                task: () => AppLock.authenticateBiometric('Unlock VORTX'),
                 onDone: _faceDone,
               ),
             ),

@@ -279,7 +279,7 @@ const Padding(
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
-                  'The lock asks for your PIN when you open the app, and when you come back after 15 seconds away.\n\nMagpie keeps your records on this phone only. No real money is moved.',
+                  'The lock asks for your PIN when you open the app, and when you come back after 15 seconds away.\n\nVORTX keeps your records on this phone only. No real money is moved.',
                   style: AppText.caption().copyWith(fontSize: 12),
                 ),
               ),

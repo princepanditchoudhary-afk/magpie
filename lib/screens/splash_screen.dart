@@ -144,7 +144,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 TextSpan(
                                   children: [
                                     TextSpan(
-                                      text: 'Magpie',
+                                      text: 'VORTX',
                                       style: GoogleFonts.inter(
                                         fontSize: 40,
                                         fontWeight: FontWeight.w800,
