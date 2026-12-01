@@ -105,6 +105,19 @@ jobs:
           cat "$KT"
           grep -n "application" $MANIFEST
 
+      - name: Disable lintVital (CI lint crash workaround)
+        run: |
+          if [ -f android/build.gradle.kts ]; then
+            printf '\nsubprojects {\n    tasks.configureEach {\n        if (name.startsWith("lintVital")) { enabled = false }\n    }\n}\n' >> android/build.gradle.kts
+            tail -n 12 android/build.gradle.kts
+          elif [ -f android/build.gradle ]; then
+            printf '\nsubprojects {\n    tasks.configureEach { t ->\n        if (t.name.startsWith("lintVital")) { t.enabled = false }\n    }\n}\n' >> android/build.gradle
+            tail -n 12 android/build.gradle
+          else
+            echo "no android/build.gradle file found"
+            exit 1
+          fi
+
       - name: Build APK
         run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
 
