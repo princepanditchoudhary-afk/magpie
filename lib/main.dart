@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/app_colors.dart';
+import 'core/app_lock.dart';
+import 'core/app_settings.dart';
 import 'screens/splash_screen.dart';
+import 'widgets/app_lock_ui.dart';
+
+final GlobalKey _gateKey = GlobalKey();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +18,8 @@ Future<void> main() async {
       GoogleFonts.inter(fontWeight: FontWeight.w700),
     ]).timeout(const Duration(seconds: 3));
   } catch (_) {}
+  await initAppSettings();
+  await AppLock.init();
   runApp(const MagpieApp());
 }
 
@@ -35,7 +42,22 @@ class MagpieApp extends StatelessWidget {
         highlightColor: Colors.transparent,
         useMaterial3: true,
       ),
-      home: const SplashScreen(),
+      builder: (context, child) {
+        final body = AppLockGate(
+          key: _gateKey,
+          child: child ?? const SizedBox.shrink(),
+        );
+        return ValueListenableBuilder<ThemeMode>(
+          valueListenable: themeModeNotifier,
+          builder: (_, mode, __) {
+            if (mode == ThemeMode.dark) {
+              return ColorFiltered(colorFilter: kDarkColorFilter, child: body);
+            }
+            return body;
+          },
+        );
+      },
+      home: const ReverseDark(child: SplashScreen()),
     );
   }
 }

@@ -2,8 +2,10 @@ import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_colors.dart';
+import '../core/app_lock.dart';
 import '../core/app_settings.dart';
 import '../core/app_text.dart';
+import '../widgets/app_lock_ui.dart';
 import '../widgets/press_scale.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -32,6 +34,24 @@ class SettingsScreen extends StatelessWidget {
           boxShadow: AppColors.softShadow,
         ),
         child: child,
+      );
+
+  Widget _iconCircle(IconData icon, Color color) => Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        child: Icon(icon, color: Colors.white, size: 19),
+      );
+
+  Widget _label(String title, String? sub) => Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: AppText.bodyMedium()),
+            if (sub != null)
+              Text(sub, style: AppText.caption().copyWith(fontSize: 12)),
+          ],
+        ),
       );
 
   @override
@@ -78,12 +98,9 @@ class SettingsScreen extends StatelessWidget {
                   builder: (context, mode, _) {
                     return Row(
                       children: [
-                        const Icon(Icons.dark_mode_rounded,
-                            color: AppColors.purple, size: 22),
+                        _iconCircle(Icons.dark_mode_rounded, AppColors.purple),
                         const SizedBox(width: 12),
-                        Expanded(
-                          child: Text('Dark mode', style: AppText.bodyMedium()),
-                        ),
+                        _label('Dark mode', 'Easier on the eyes at night'),
                         Switch.adaptive(
                           value: mode == ThemeMode.dark,
                           activeColor: AppColors.purple,
@@ -100,16 +117,71 @@ class SettingsScreen extends StatelessWidget {
               ),
               _section('Security'),
               _card(
-                Row(
-                  children: [
-                    const Icon(Icons.lock_outline_rounded,
-                        color: AppColors.purple, size: 22),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text('App Lock', style: AppText.bodyMedium()),
-                    ),
-                    Text('Coming next', style: AppText.caption()),
-                  ],
+                ValueListenableBuilder<bool>(
+                  valueListenable: AppLock.enabled,
+                  builder: (context, on, _) {
+                    return Column(
+                      children: [
+                        Row(
+                          children: [
+                            _iconCircle(Icons.lock_rounded, AppColors.teal),
+                            const SizedBox(width: 12),
+                            _label('App Lock', 'Ask for a 4-digit PIN'),
+                            Switch.adaptive(
+                              value: on,
+                              activeColor: AppColors.purple,
+                              onChanged: (v) async {
+                                HapticFeedback.selectionClick();
+                                if (v) {
+                                  await PinSetupScreen.open(context);
+                                } else {
+                                  final ok = await PinVerifyScreen.open(
+                                    context,
+                                    title: 'Enter PIN to turn off',
+                                  );
+                                  if (ok) await AppLock.disable();
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                        if (on) ...[
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(height: 1, color: AppColors.divider),
+                          ),
+                          PressScale(
+                            onTap: () async {
+                              final ok = await PinVerifyScreen.open(context);
+                              if (!context.mounted) return;
+                              if (ok) {
+                                await PinSetupScreen.open(context,
+                                    changing: true);
+                              }
+                            },
+                            child: Row(
+                              children: [
+                                _iconCircle(
+                                    Icons.key_rounded, AppColors.pendingAmber),
+                                const SizedBox(width: 12),
+                                _label('Change PIN', null),
+                                const Icon(Icons.chevron_right_rounded,
+                                    color: AppColors.textMuted),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  'The lock asks for your PIN when you open the app, and when you come back after 15 seconds away.',
+                  style: AppText.caption().copyWith(fontSize: 12),
                 ),
               ),
             ],

@@ -16,6 +16,7 @@ import '../widgets/quick_action_sheets.dart';
 import '../core/wallet_store.dart';
 import '../widgets/floating_nav_bar.dart';
 import 'stats_screen.dart';
+import '../core/app_settings.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -59,6 +60,16 @@ class _HomeScreenState extends State<HomeScreen> {
   late List<WalletCard> _mutableCards;
   bool _dragging = false;
   late List<Txn> _txns;
+
+  void _onThemeChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    themeModeNotifier.removeListener(_onThemeChanged);
+    super.dispose();
+  }
 
   bool _loaded = false;
   String _lastSaved = '';
@@ -127,6 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _mutableCards = List.from(_cards);
     _txns = List.of(kSampleTxns);
     _loadSaved();
+    themeModeNotifier.addListener(_onThemeChanged);
   }
 
   void _openAddCard() {
@@ -301,7 +313,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: themeModeNotifier.value == ThemeMode.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: _withNav(SafeArea(
@@ -315,14 +329,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 20),
                     _buildHeader(),
                     const SizedBox(height: 28),
-                    CardStack(
+                    ReverseDark(child: CardStack(
                       cards: _mutableCards,
                       onAddCard: _openAddCard,
                       onEditCard: _openEditCard,
                       onBringToFront: _bringToFront,
                       onCycleFrontToBack: _cycleFrontToBack,
                       onDragStateChanged: (v) => setState(() => _dragging = v),
-                    ),
+                    )),
                     const SizedBox(height: 32),
                     AnimatedOpacity(
                       opacity: _dragging ? 0.0 : 1.0,
