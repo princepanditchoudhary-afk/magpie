@@ -8,6 +8,7 @@ import '../models/transaction_models.dart';
 import '../models/wallet_models.dart';
 import '../widgets/press_scale.dart';
 import '../widgets/brand_badge.dart';
+import '../widgets/txn_row.dart';
 
 const _sheetAnim = AnimationStyle(
   duration: Duration(milliseconds: 380),
@@ -437,6 +438,7 @@ class _TxnRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // ignore: unused_local_variable
     final vis = _visualsFor(txn.iconKey, txn.type);
     final delay = (index > 8 ? 8 : index) * 40;
 
@@ -462,6 +464,7 @@ class _TxnRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0x0F000000), width: 0.5),
               boxShadow: AppColors.softShadow,
             ),
             child: Row(
@@ -469,13 +472,19 @@ class _TxnRow extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(
-                    color: vis.bg,
-                    borderRadius: BorderRadius.circular(14),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF2F2F7),
+                    shape: BoxShape.circle,
                   ),
                   child: txn.logoKey != null
-                      ? BrandBadge(logoKey: txn.logoKey!, size: 44)
-                      : Icon(vis.icon, color: vis.fg, size: 21),
+                      ? ClipOval(
+                          child: BrandBadge(logoKey: txn.logoKey!, size: 44),
+                        )
+                      : Icon(
+                          txnIconFor(txn.iconKey, txn.category, txn.type),
+                          color: AppColors.textPrimary,
+                          size: 21,
+                        ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
