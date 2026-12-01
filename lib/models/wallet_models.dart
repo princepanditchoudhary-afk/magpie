@@ -7,6 +7,9 @@ enum CardBrand {
   amex,
   rupay,
   discover,
+  jcb,
+  diners,
+  unionpay,
   unknown,
 }
 
@@ -69,9 +72,9 @@ const Map<CardBrand, CardBrandSpec> kBrandSpecs = {
   CardBrand.unknown: CardBrandSpec(
     brand: CardBrand.unknown,
     label: 'CARD',
-    cardLength: 16,
+    cardLength: 19,
     cvvLength: 3,
-    groups: [4, 4, 4, 4],
+    groups: [4, 4, 4, 4, 3],
   ),
 };
 

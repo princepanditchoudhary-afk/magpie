@@ -52,7 +52,7 @@ class _AddCardSheetState extends State<AddCardSheet> {
 
   CardBrandSpec get _brandSpec => kBrandSpecs[_detectedBrand]!;
 
-  bool get _hasValidNumber => _digits.length == _brandSpec.cardLength;
+  bool get _hasValidNumber => _detectedBrand == CardBrand.unknown ? (_digits.length >= 13 && _digits.length <= 19) : _digits.length == _brandSpec.cardLength;
 
   bool get _hasValidExpiry => isValidExpiry(_expiryCtrl.text);
 

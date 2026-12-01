@@ -1,3 +1,4 @@
+import '../widgets/fade_route.dart';
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -174,7 +175,7 @@ class SeedVaultScreen extends StatefulWidget {
       if (!ok || !context.mounted) return;
     }
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const SeedVaultScreen()),
+      FadePageRoute<void>(builder: (_) => const SeedVaultScreen()),
     );
   }
 
