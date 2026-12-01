@@ -28,17 +28,17 @@ class FloatingNavBar extends StatelessWidget {
         boxShadow: const [
           BoxShadow(
             color: Color(0x33000000),
-            blurRadius: 28,
-            offset: Offset(0, 12),
+            blurRadius: 18,
+            offset: Offset(0, 6),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(34),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: const Color(0xCC1C1C1E),
               borderRadius: BorderRadius.circular(34),
@@ -56,8 +56,8 @@ class FloatingNavBar extends StatelessWidget {
                     curve: Curves.easeOutCubic,
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     padding: EdgeInsets.symmetric(
-                      horizontal: selected ? 18 : 14,
-                      vertical: 12,
+                      horizontal: selected ? 13 : 10,
+                      vertical: 9,
                     ),
                     decoration: BoxDecoration(
                       color: selected ? Colors.white : Colors.transparent,
@@ -72,13 +72,13 @@ class FloatingNavBar extends StatelessWidget {
                         children: [
                           Icon(
                             item.icon,
-                            size: 22,
+                            size: 20,
                             color: selected
                                 ? Colors.black
                                 : const Color(0xFFB0B0B8),
                           ),
                           if (selected) ...[
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 5),
                             Text(
                               item.label,
                               style: AppText.bodyMedium(color: Colors.black)

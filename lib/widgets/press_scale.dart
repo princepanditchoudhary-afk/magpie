@@ -44,9 +44,9 @@ class _PressScaleState extends State<PressScale> {
             },
       onLongPress: widget.onLongPress,
       child: AnimatedScale(
-        scale: _pressed ? 0.94 : 1.0,
-        duration: Duration(milliseconds: _pressed ? 90 : 320),
-        curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
+        scale: _pressed ? 0.97 : 1.0,
+        duration: Duration(milliseconds: _pressed ? 100 : 200),
+        curve: Curves.easeOutCubic,
         child: widget.child,
       ),
     );
