@@ -373,6 +373,11 @@ class _HomeScreenState extends State<HomeScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => EditCardSheet(
+        profilePhotoPath: _profilePhotoPath,
+        onPickProfile: () async {
+          await _pickProfilePhoto();
+          return _profilePhotoPath;
+        },
         card: card,
         onSave: (updated) {
           setState(() {

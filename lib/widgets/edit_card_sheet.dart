@@ -7,17 +7,22 @@ import '../core/app_text.dart';
 import '../models/wallet_models.dart';
 import 'image_source_sheet.dart';
 import 'press_scale.dart';
+import 'user_avatar.dart';
 
 class EditCardSheet extends StatefulWidget {
   final WalletCard card;
   final ValueChanged<WalletCard> onSave;
   final VoidCallback onDelete;
+  final String? profilePhotoPath;
+  final Future<String?> Function()? onPickProfile;
 
   const EditCardSheet({
     super.key,
     required this.card,
     required this.onSave,
     required this.onDelete,
+    this.profilePhotoPath,
+    this.onPickProfile,
   });
 
   @override
@@ -30,6 +35,7 @@ class _EditCardSheetState extends State<EditCardSheet> {
   late TextEditingController _balanceCtrl;
   late int _colorIndex;
   String? _photoPath;
+  String? _profilePath;
 
   @override
   void initState() {
@@ -41,6 +47,7 @@ class _EditCardSheetState extends State<EditCardSheet> {
     );
     _colorIndex = widget.card.colorIndex;
     _photoPath = widget.card.photoPath;
+    _profilePath = widget.profilePhotoPath;
   }
 
   @override
