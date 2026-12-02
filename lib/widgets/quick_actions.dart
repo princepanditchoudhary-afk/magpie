@@ -33,7 +33,7 @@ class QuickActions extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0x0F000000), width: 0.5),
         boxShadow: AppColors.softShadow,
       ),
@@ -47,8 +47,8 @@ class QuickActions extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 52,
+                    height: 52,
                     decoration: const BoxDecoration(
                       color: Color(0xFFF2F2F7),
                       shape: BoxShape.circle,

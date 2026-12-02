@@ -507,7 +507,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           .copyWith(fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(width: 6),
-                    const Text('\u{1F44B}', style: TextStyle(fontSize: 14)),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -515,8 +514,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Hello DailyFlutterUI',
-                    style: AppText.titleLarge().copyWith(fontSize: 24),
+                    'VORTX',
+                    style: AppText.titleLarge().copyWith(fontSize: 32, letterSpacing: -0.6),
                     maxLines: 1,
                   ),
                 ),
@@ -569,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFFB69CFF), Color(0xFF5B3FD9)],
+                  colors: [Color(0xFF48484A), Color(0xFF111111)],
                 ),
                 border: Border.all(color: AppColors.surface, width: 2),
                 boxShadow: AppColors.purpleShadow,
@@ -596,12 +595,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Manage Expenses', style: AppText.titleSmall()),
+        Text('Recent', style: AppText.titleSmall()),
         GestureDetector(
           onTap: _openAllTransactions,
           child: Text(
-            'View All',
-            style: AppText.caption(color: AppColors.purple).copyWith(fontWeight: FontWeight.w600),
+            'See all',
+            style: AppText.caption(color: Color(0xFF0A60D6)).copyWith(fontWeight: FontWeight.w600),
           ),
         ),
       ],
