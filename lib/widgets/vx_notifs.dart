@@ -3,6 +3,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_text.dart';
+import '../models/transaction_models.dart';
+import '../models/wallet_models.dart';
 
 class VxNotif {
   final IconData icon;
@@ -15,6 +17,7 @@ class VxNotifs {
   static final items = ValueNotifier<List<VxNotif>>([]);
   static OverlayState? _overlay;
   static Timer? _timer;
+  static void Function(Txn)? onTxn;
   static int _i = 0;
 
   static final _pool = <List<Object>>[
@@ -47,6 +50,33 @@ class VxNotifs {
     final n = _next();
     items.value = [n, ...items.value].take(50).toList();
     _show(n);
+    try {
+      final cb = onTxn;
+      if (cb != null) {
+        double amt = 0;
+        bool inc = true;
+        if (n.title == 'Payment received') {
+          amt = 3200;
+        } else if (n.title == 'Refund received') {
+          amt = 48;
+        } else if (n.title == 'SIP debited') {
+          amt = 200;
+          inc = false;
+        }
+        if (amt > 0) {
+          cb(Txn(
+            id: 'txn_alert_${DateTime.now().microsecondsSinceEpoch}',
+            iconKey: inc ? 'income' : 'stock',
+            title: n.title,
+            subtitle: 'Just now',
+            amount: amt,
+            type: inc ? ExpenseType.income : ExpenseType.expense,
+            category: inc ? TxnCategory.income : TxnCategory.mutualFund,
+            cardLabel: 'Auto',
+          ));
+        }
+      }
+    } catch (_) {}
   }
 
   static void _show(VxNotif n) {
@@ -63,8 +93,8 @@ class VxNotifs {
             color: Colors.transparent,
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 520),
-              curve: Curves.easeOutBack,
+              duration: const Duration(milliseconds: 600),
+              curve: const Cubic(0.32, 0.72, 0.0, 1.0),
               builder: (c, t, child) => Transform.translate(
                 offset: Offset(0, (t - 1) * 120),
                 child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),

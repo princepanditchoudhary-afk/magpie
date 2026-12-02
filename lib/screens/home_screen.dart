@@ -79,6 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     themeModeNotifier.removeListener(_onThemeChanged);
+    VxNotifs.onTxn = null;
     _saveTimer?.cancel();
     _writeIfChanged();
     super.dispose();
@@ -167,6 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    VxNotifs.onTxn = _addAlertTxn;
     WidgetsBinding.instance.addPostFrameCallback((_) => VxNotifs.start(context));
     _mutableCards = List.from(_cards);
     _txns = List.of(kSampleTxns);
@@ -243,6 +245,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+
+  void _addAlertTxn(Txn t) {
+    if (!mounted) return;
+    setState(() => _txns.insert(0, t));
+    try {
+      WalletStore.saveTxns(_txns);
+    } catch (_) {}
+  }
 
   void _recordQuickTxn(QuickTxnResult r) {
     setState(() {
