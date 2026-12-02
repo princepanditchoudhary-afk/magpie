@@ -1,3 +1,4 @@
+import '../core/app_extras.dart';
 import '../core/app_settings.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -301,13 +302,14 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     }
     if (state == AppLifecycleState.paused) {
       _pausedAt = DateTime.now();
+      AppExtras.load();
     } else if (state == AppLifecycleState.resumed) {
       final t = _pausedAt;
       _pausedAt = null;
       if (t != null &&
           AppLock.enabled.value &&
           !_locked &&
-          DateTime.now().difference(t) >= _grace) {
+          DateTime.now().difference(t) >= AppExtras.grace(_grace)) {
         setState(() => _locked = true);
         Future<void>.delayed(const Duration(milliseconds: 350), _tryBiometric);
       }
@@ -337,6 +339,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                             : null,
                     onSubmit: (p) async {
                       if (AppLock.verify(p)) {
+                        AppExtras.tap();
                         setState(() => _locked = false);
                         return true;
                       }

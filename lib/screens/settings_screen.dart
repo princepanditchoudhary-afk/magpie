@@ -1,3 +1,5 @@
+import '../core/app_extras.dart';
+import 'extras_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../widgets/fade_route.dart';
@@ -158,6 +160,21 @@ class SettingsScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       _label('Check for updates',
                           kBuildNum == 0 ? 'Development build' : 'Build $kBuildNum'),
+                      const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                    ],
+                  ),
+                ),
+              ),
+              _section('Extras'),
+              _card(
+                PressScale(
+                  onTap: () => Navigator.of(context).push(
+                      CupertinoPageRoute(builder: (_) => const ExtrasScreen())),
+                  child: Row(
+                    children: [
+                      _iconCircle(Icons.auto_awesome_rounded, AppColors.purple),
+                      const SizedBox(width: 12),
+                      _label('Extras', 'Auto-lock timer, haptics'),
                       const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
                     ],
                   ),
