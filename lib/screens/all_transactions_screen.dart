@@ -9,6 +9,7 @@ import '../models/wallet_models.dart';
 import '../widgets/press_scale.dart';
 import '../widgets/brand_badge.dart';
 import '../widgets/txn_row.dart';
+import '../widgets/vx_notifs.dart';
 
 const _sheetAnim = AnimationStyle(
   duration: Duration(milliseconds: 380),
@@ -391,6 +392,19 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            if (_filter == null)
+              ValueListenableBuilder<List<VxNotif>>(
+                valueListenable: VxNotifs.items,
+                builder: (_, all, __) => all.isEmpty
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
+                        child: GestureDetector(
+                          onTap: () => NotificationsScreen.open(context),
+                          child: NotifCard(all.first),
+                        ),
+                      ),
+              ),
             Expanded(
               child: items.isEmpty
                   ? Center(
