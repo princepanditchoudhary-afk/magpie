@@ -98,9 +98,8 @@ class _PinEntryViewState extends State<PinEntryView>
           height: 74,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: child == null ? Colors.transparent : AppColors.surface,
+            color: child == null ? Colors.transparent : const Color(0x24FFFFFF),
             shape: BoxShape.circle,
-            boxShadow: child == null ? null : AppColors.softShadow,
           ),
           child: child,
         ),
@@ -109,7 +108,7 @@ class _PinEntryViewState extends State<PinEntryView>
   }
 
   Widget _key(String d) => _circle(
-        child: Text(d, style: AppText.titleLarge()),
+        child: Text(d, style: AppText.titleLarge().copyWith(color: Colors.white, fontWeight: FontWeight.w400, fontSize: 32)),
         onTap: () => _tap(d),
       );
 
@@ -130,13 +129,13 @@ class _PinEntryViewState extends State<PinEntryView>
               ? _circle()
               : _circle(
                   child: const Icon(Icons.fingerprint_rounded,
-                      color: AppColors.purple, size: 30),
+                      color: Colors.white, size: 30),
                   onTap: () => widget.onBiometric!(),
                 ),
           _key('0'),
           _circle(
             child: const Icon(Icons.backspace_outlined,
-                color: AppColors.textPrimary, size: 24),
+                color: Colors.white, size: 24),
             onTap: _back,
           ),
         ]),
@@ -153,14 +152,13 @@ class _PinEntryViewState extends State<PinEntryView>
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: AppColors.purple,
+            color: const Color(0x1FFFFFFF),
             shape: BoxShape.circle,
-            boxShadow: AppColors.purpleShadow,
           ),
           child: const Icon(Icons.lock_rounded, color: Colors.white, size: 28),
         ),
         const SizedBox(height: 22),
-        Text(widget.title, style: AppText.titleMedium()),
+        Text(widget.title, style: AppText.titleMedium(color: Colors.white)),
         const SizedBox(height: 6),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -168,7 +166,7 @@ class _PinEntryViewState extends State<PinEntryView>
             _error ? AppLock.errorMessage() : widget.subtitle,
             textAlign: TextAlign.center,
             style: AppText.caption(
-              color: _error ? AppColors.badgeRed : AppColors.textSecondary,
+              color: _error ? AppColors.badgeRed : const Color(0xFFD1D1D6),
             ),
           ),
         ),
@@ -193,9 +191,9 @@ class _PinEntryViewState extends State<PinEntryView>
                 margin: const EdgeInsets.symmetric(horizontal: 8),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: filled ? AppColors.purple : Colors.transparent,
+                  color: filled ? Colors.white : Colors.transparent,
                   border: Border.all(
-                    color: filled ? AppColors.purple : AppColors.textMuted,
+                    color: Colors.white,
                     width: 1.5,
                   ),
                 ),
@@ -212,7 +210,7 @@ class _PinEntryViewState extends State<PinEntryView>
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
               child: Text('Cancel',
-                  style: AppText.bodyMedium(color: AppColors.purple)),
+                  style: AppText.bodyMedium(color: Colors.white)),
             ),
           )
         else
@@ -312,7 +310,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
           if (_locked)
             Positioned.fill(
               child: Material(
-                color: AppColors.background,
+                color: const Color(0xFF0B0B0D),
                 child: SafeArea(
                   child: PinEntryView(
                     title: 'Enter PIN',
@@ -399,7 +397,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
   Widget build(BuildContext context) {
     final first = _first == null;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFF0B0B0D),
       body: SafeArea(
         child: PinEntryView(
           key: ValueKey<bool>(first),
@@ -437,7 +435,7 @@ class PinVerifyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFF0B0B0D),
       body: SafeArea(
         child: PinEntryView(
           title: title,

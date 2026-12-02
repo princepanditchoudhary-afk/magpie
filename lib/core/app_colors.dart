@@ -7,9 +7,9 @@ class AppColors {
   static const Color surface = Color(0xFFFFFFFF);
 
   // Brand
-  static const Color purple = Color(0xFF5B3FD9);
-  static const Color purpleDark = Color(0xFF3B25A0);
-  static const Color purpleSoft = Color(0xFFEFEBFF);
+  static const Color purple = Color(0xFF0A60D6);
+  static const Color purpleDark = Color(0xFF0743A0);
+  static const Color purpleSoft = Color(0xFFE5F0FF);
   static const Color teal = Color(0xFF1F7A6B);
   static const Color tealDark = Color(0xFF0F4E44);
   static const Color amber = Color(0xFFC77A1F);
@@ -62,6 +62,6 @@ class AppColors {
     ),
   ];
   static const List<BoxShadow> purpleShadow = [
-    BoxShadow(color: Color(0x405B3FD9), blurRadius: 18, offset: Offset(0, 7)),
+    BoxShadow(color: Color(0x400A60D6), blurRadius: 18, offset: Offset(0, 7)),
   ];
 }
