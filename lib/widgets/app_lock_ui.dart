@@ -1,3 +1,4 @@
+import '../core/app_settings.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'face_id_card.dart';
@@ -312,7 +313,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
           Positioned.fill(child: widget.child),
           if (_locked)
             Positioned.fill(
-              child: Material(
+              child: ReverseDark(child: Material(
                 color: const Color(0xFF0B0B0D),
                 child: SafeArea(
                   child: PinEntryView(
@@ -331,7 +332,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                     },
                   ),
                 ),
-              ),
+              )),
             ),
           if (_locked && _faceCard)
             Positioned.fill(
@@ -399,7 +400,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final first = _first == null;
-    return Scaffold(
+    return ReverseDark(child: Scaffold(
       backgroundColor: const Color(0xFF0B0B0D),
       body: SafeArea(
         child: PinEntryView(
@@ -415,7 +416,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
           onSubmit: _submit,
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -438,7 +439,7 @@ class PinVerifyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ReverseDark(child: Scaffold(
       backgroundColor: const Color(0xFF0B0B0D),
       body: SafeArea(
         child: PinEntryView(
@@ -454,6 +455,6 @@ class PinVerifyScreen extends StatelessWidget {
           },
         ),
       ),
-    );
+    ));
   }
 }
