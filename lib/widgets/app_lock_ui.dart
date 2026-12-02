@@ -250,6 +250,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   }
 
   bool _faceCard = false;
+  bool _cover = false;
 
   Future<void> _tryBiometric() async {
     if (!mounted || !_locked || _bioBusy) return;
@@ -289,6 +290,10 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (AppLock.enabled.value && mounted) {
+      final c = state != AppLifecycleState.resumed;
+      if (c != _cover) setState(() => _cover = c);
+    }
     if (state == AppLifecycleState.paused) {
       _pausedAt = DateTime.now();
     } else if (state == AppLifecycleState.resumed) {
@@ -333,6 +338,12 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                   ),
                 ),
               )),
+            ),
+          if (_cover)
+            const Positioned.fill(
+              child: ReverseDark(
+                child: ColoredBox(color: Color(0xFF0B0B0D)),
+              ),
             ),
           if (_locked && _faceCard)
             Positioned.fill(
