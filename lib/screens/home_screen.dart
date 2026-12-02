@@ -1,3 +1,4 @@
+import '../widgets/vx_notifs.dart';
 import 'dart:async';
 import 'dart:io';
 import 'seed_vault_screen.dart';
@@ -165,6 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => VxNotifs.start(context));
     _mutableCards = List.from(_cards);
     _txns = List.of(kSampleTxns);
     _loadSaved();
@@ -533,7 +535,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Stack(
             children: [
               GestureDetector(
-                onTap: () => HapticFeedback.selectionClick(),
+                onTap: () => NotificationsScreen.open(context),
                 child: Container(
                   width: 46,
                   height: 46,
