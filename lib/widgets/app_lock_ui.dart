@@ -13,6 +13,7 @@ class PinEntryView extends StatefulWidget {
   final Future<bool> Function(String pin) onSubmit;
   final VoidCallback? onCancel;
   final Future<void> Function()? onBiometric;
+  final int? length;
 
   const PinEntryView({
     super.key,
@@ -21,6 +22,7 @@ class PinEntryView extends StatefulWidget {
     required this.onSubmit,
     this.onCancel,
     this.onBiometric,
+    this.length,
   });
 
   @override
@@ -33,6 +35,7 @@ class _PinEntryViewState extends State<PinEntryView>
   bool _busy = false;
   bool _error = false;
   late final AnimationController _shake;
+  int get _len => widget.length ?? AppLock.pinLength;
 
   @override
   void initState() {
@@ -50,7 +53,7 @@ class _PinEntryViewState extends State<PinEntryView>
   }
 
   Future<void> _tap(String d) async {
-    if (_busy || _pin.length >= AppLock.pinLength) return;
+    if (_busy || _pin.length >= _len) return;
     if (AppLock.lockSecondsLeft() > 0) {
       HapticFeedback.heavyImpact();
       setState(() {
@@ -65,7 +68,7 @@ class _PinEntryViewState extends State<PinEntryView>
       _pin += d;
       _error = false;
     });
-    if (_pin.length == AppLock.pinLength) {
+    if (_pin.length == _len) {
       _busy = true;
       final entered = _pin;
       await Future<void>.delayed(const Duration(milliseconds: 120));
@@ -182,7 +185,7 @@ class _PinEntryViewState extends State<PinEntryView>
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: List.generate(AppLock.pinLength, (i) {
+            children: List.generate(_len, (i) {
               final filled = i < _pin.length;
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
@@ -401,11 +404,12 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       body: SafeArea(
         child: PinEntryView(
           key: ValueKey<bool>(first),
+          length: AppLock.newPinLength,
           title: first
               ? (widget.changing ? 'New PIN' : 'Create a PIN')
               : 'Confirm PIN',
           subtitle: first
-              ? (_note ?? 'Choose a 4-digit PIN')
+              ? (_note ?? 'Choose a 6-digit PIN')
               : 'Enter the same PIN again',
           onCancel: () => Navigator.of(context).pop(false),
           onSubmit: _submit,

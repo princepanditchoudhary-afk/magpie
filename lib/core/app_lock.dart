@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
@@ -5,22 +8,57 @@ import 'package:local_auth/local_auth.dart';
 class AppLock {
   AppLock._();
 
-  static const int pinLength = 4;
+  static const int newPinLength = 6;
+  static int pinLength = newPinLength;
+  static const int _iters = 10000;
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
   static const String _kPin = 'magpie_app_lock_pin_v1';
+  static const String _kLen = 'magpie_app_lock_len_v1';
   static const String _kBio = 'magpie_app_lock_bio_v1';
-  static final LocalAuthentication _auth = LocalAuthentication();
-  static String? _pin;
   static const String _kFails = 'magpie_app_lock_fails_v1';
   static const String _kFace = 'magpie_face_id_v1';
   static const String _kLockUntil = 'magpie_app_lock_until_v1';
+  static final LocalAuthentication _auth = LocalAuthentication();
+  static String? _pin;
   static int _fails = 0;
   static int _lockUntil = 0;
   static final ValueNotifier<bool> enabled = ValueNotifier<bool>(false);
   static final ValueNotifier<bool> biometricEnabled =
       ValueNotifier<bool>(false);
-  static final ValueNotifier<bool> faceIdEnabled =
-      ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> faceIdEnabled = ValueNotifier<bool>(false);
+
+  static bool get _legacy => _pin != null && !_pin!.startsWith('v2\$');
+
+  static String _hash(String pin, String salt) {
+    List<int> d = utf8.encode('$salt:$pin');
+    for (var i = 0; i < _iters; i++) {
+      d = sha256.convert(d).bytes;
+    }
+    return base64Url.encode(d);
+  }
+
+  static String _make(String pin) {
+    final r = Random.secure();
+    final salt = base64Url.encode(List<int>.generate(16, (_) => r.nextInt(256)));
+    return 'v2\$$salt\$${_hash(pin, salt)}';
+  }
+
+  static bool _same(String a, String b) {
+    if (a.length != b.length) return false;
+    var r = 0;
+    for (var i = 0; i < a.length; i++) {
+      r |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return r == 0;
+  }
+
+  static bool _check(String pin) {
+    if (_pin == null) return false;
+    if (_legacy) return _same(pin, _pin!);
+    final p = _pin!.split('\$');
+    if (p.length != 3) return false;
+    return _same(_hash(pin, p[1]), p[2]);
+  }
 
   static Future<String?> _readRetry(String key) async {
     for (var i = 0; i < 2; i++) {
@@ -38,7 +76,13 @@ class AppLock {
       _pin = await _readRetry(_kPin);
       _fails = int.tryParse(await _readRetry(_kFails) ?? '') ?? 0;
       _lockUntil = int.tryParse(await _readRetry(_kLockUntil) ?? '') ?? 0;
-      enabled.value = _pin != null && _pin!.length == pinLength;
+      final has = _pin != null && _pin!.isNotEmpty;
+      if (has) {
+        pinLength = _legacy
+            ? _pin!.length
+            : (int.tryParse(await _readRetry(_kLen) ?? '') ?? newPinLength);
+      }
+      enabled.value = has;
       final bio = await _storage.read(key: _kBio);
       biometricEnabled.value = enabled.value && bio == '1';
       final face = await _storage.read(key: _kFace);
@@ -84,7 +128,14 @@ class AppLock {
   static bool verify(String pin) {
     if (_pin == null) return false;
     if (lockSecondsLeft() > 0) return false;
-    if (pin == _pin) {
+    if (_check(pin)) {
+      if (_legacy) {
+        final made = _make(pin);
+        _pin = made;
+        pinLength = pin.length;
+        _storage.write(key: _kPin, value: made).catchError((_) {});
+        _storage.write(key: _kLen, value: '${pin.length}').catchError((_) {});
+      }
       if (_fails != 0 || _lockUntil != 0) {
         _fails = 0;
         _lockUntil = 0;
@@ -101,8 +152,11 @@ class AppLock {
 
   static Future<bool> setPin(String pin) async {
     try {
-      await _storage.write(key: _kPin, value: pin);
-      _pin = pin;
+      final made = _make(pin);
+      await _storage.write(key: _kPin, value: made);
+      await _storage.write(key: _kLen, value: '${pin.length}');
+      _pin = made;
+      pinLength = pin.length;
       _fails = 0;
       _lockUntil = 0;
       _persistFails();
@@ -116,14 +170,18 @@ class AppLock {
   static Future<bool> disable() async {
     try {
       await _storage.delete(key: _kPin);
+      await _storage.delete(key: _kLen);
       await _storage.delete(key: _kBio);
+      await _storage.delete(key: _kFace);
       await _storage.delete(key: _kFails);
       await _storage.delete(key: _kLockUntil);
       _fails = 0;
       _lockUntil = 0;
       _pin = null;
+      pinLength = newPinLength;
       enabled.value = false;
       biometricEnabled.value = false;
+      faceIdEnabled.value = false;
       return true;
     } catch (_) {
       return false;
