@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../widgets/fade_route.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import '../core/app_text.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/app_lock_ui.dart';
 import '../widgets/press_scale.dart';
+import '../widgets/vx_notifs.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -89,7 +91,7 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Text(
                     'Settings',
-                    style: AppText.titleSmall().copyWith(fontSize: 22),
+                    style: AppText.titleSmall().copyWith(fontSize: 34, fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
@@ -103,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
                         _iconCircle(Icons.dark_mode_rounded, AppColors.purple),
                         const SizedBox(width: 12),
                         _label('Dark mode', 'Easier on the eyes at night'),
-                        Switch.adaptive(
+                        CupertinoSwitch(
                           value: mode == ThemeMode.dark,
                           activeColor: AppColors.purple,
                           onChanged: (v) {
@@ -131,6 +133,20 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              _section('Notifications'),
+              _card(
+                PressScale(
+                  onTap: () => NotificationsScreen.open(context),
+                  child: Row(
+                    children: [
+                      _iconCircle(Icons.notifications_rounded, AppColors.badgeRed),
+                      const SizedBox(width: 12),
+                      _label('Notifications', 'Payments, SIP, crypto and tips'),
+                      const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                    ],
+                  ),
+                ),
+              ),
               _section('Security'),
               _card(
                 ValueListenableBuilder<bool>(
@@ -142,8 +158,8 @@ class SettingsScreen extends StatelessWidget {
                           children: [
                             _iconCircle(Icons.lock_rounded, AppColors.teal),
                             const SizedBox(width: 12),
-                            _label('App Lock', 'Ask for a 4-digit PIN'),
-                            Switch.adaptive(
+                            _label('App Lock', 'Ask for a 6-digit PIN'),
+                            CupertinoSwitch(
                               value: on,
                               activeColor: AppColors.purple,
                               onChanged: (v) async {
@@ -175,7 +191,7 @@ class SettingsScreen extends StatelessWidget {
                                 const SizedBox(width: 12),
                                 _label('Fingerprint',
                                     'Unlock without typing the PIN'),
-                                Switch.adaptive(
+                                CupertinoSwitch(
                                   value: bio,
                                   activeColor: AppColors.purple,
                                   onChanged: (v) async {
@@ -217,7 +233,7 @@ class SettingsScreen extends StatelessWidget {
       _iconCircle(Icons.face_rounded, AppColors.purple),
       const SizedBox(width: 12),
       _label('Face ID', 'Unlock with the Face ID animation'),
-      Switch.adaptive(
+      CupertinoSwitch(
         value: face,
         activeColor: AppColors.purple,
         onChanged: (v) async {
