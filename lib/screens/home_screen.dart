@@ -19,6 +19,7 @@ import '../widgets/edit_card_sheet.dart';
 import '../models/transaction_models.dart';
 import '../widgets/txn_row.dart';
 import 'all_transactions_screen.dart';
+import '../widgets/card_detail_sheet.dart';
 import 'settings_screen.dart';
 import '../widgets/quick_action_sheets.dart';
 import '../core/wallet_store.dart';
@@ -352,6 +353,10 @@ class _HomeScreenState extends State<HomeScreen> {
     showSuccessCheck(context, 'Card Added Successfully');
   }
 
+  void _openCardDetail(WalletCard card) {
+    showCardDetailSheet(context, card, () => _bringToFront(card));
+  }
+
   void _bringToFront(WalletCard card) {
     setState(() {
       _mutableCards.removeWhere((item) => item.id == card.id);
@@ -424,6 +429,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onAddCard: _openAddCard,
                       onEditCard: _openEditCard,
                       onBringToFront: _bringToFront,
+                      onCardTap: _openCardDetail,
                       onCycleFrontToBack: _cycleFrontToBack,
                       onDragStateChanged: (v) => setState(() => _dragging = v),
                     ))),

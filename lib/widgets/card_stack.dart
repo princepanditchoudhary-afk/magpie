@@ -22,6 +22,7 @@ class CardStack extends StatefulWidget {
   final VoidCallback onAddCard;
   final ValueChanged<WalletCard> onEditCard;
   final ValueChanged<WalletCard> onBringToFront;
+  final ValueChanged<WalletCard>? onCardTap;
   final VoidCallback onCycleFrontToBack;
   final bool hapticsEnabled;
   final ValueChanged<bool>? onDragStateChanged;
@@ -32,6 +33,7 @@ class CardStack extends StatefulWidget {
     required this.onAddCard,
     required this.onEditCard,
     required this.onBringToFront,
+    this.onCardTap,
     required this.onCycleFrontToBack,
     this.hapticsEnabled = true,
     this.onDragStateChanged,
@@ -164,7 +166,12 @@ class _CardStackState extends State<CardStack> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: isFront
-            ? null
+            ? (widget.onCardTap == null
+                ? null
+                : () {
+                    if (widget.hapticsEnabled) HapticFeedback.selectionClick();
+                    widget.onCardTap!(card);
+                  })
             : () {
                 if (widget.hapticsEnabled) HapticFeedback.selectionClick();
                 widget.onBringToFront(card);
