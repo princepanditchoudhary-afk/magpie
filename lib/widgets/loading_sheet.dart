@@ -121,7 +121,7 @@ class _TwoDotsState extends State<_TwoDots>
                   width: 16,
                   height: 16,
                   decoration: const BoxDecoration(
-                    color: Color(0x805B3FD9),
+                    color: Color(0x800A60D6),
                     shape: BoxShape.circle,
                   ),
                 ),
