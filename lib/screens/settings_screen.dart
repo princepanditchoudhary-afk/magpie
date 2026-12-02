@@ -10,6 +10,7 @@ import '../widgets/app_icons.dart';
 import '../widgets/app_lock_ui.dart';
 import '../widgets/press_scale.dart';
 import '../widgets/vx_notifs.dart';
+import '../core/app_update.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -142,6 +143,21 @@ class SettingsScreen extends StatelessWidget {
                       _iconCircle(Icons.notifications_rounded, AppColors.badgeRed),
                       const SizedBox(width: 12),
                       _label('Notifications', 'Payments, SIP, crypto and tips'),
+                      const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                    ],
+                  ),
+                ),
+              ),
+              _section('Updates'),
+              _card(
+                PressScale(
+                  onTap: () => checkForUpdate(context),
+                  child: Row(
+                    children: [
+                      _iconCircle(Icons.system_update_rounded, AppColors.purple),
+                      const SizedBox(width: 12),
+                      _label('Check for updates',
+                          kBuildNum == 0 ? 'Development build' : 'Build $kBuildNum'),
                       const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
                     ],
                   ),

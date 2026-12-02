@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -199,9 +200,12 @@ class AppLock {
     }
   }
 
+  static String? lastBioError;
+
   static Future<bool> authenticateBiometric(String reason) async {
+    lastBioError = null;
     try {
-      return await _auth.authenticate(
+      final ok = await _auth.authenticate(
         localizedReason: reason,
         options: const AuthenticationOptions(
           biometricOnly: true,
@@ -209,7 +213,13 @@ class AppLock {
           useErrorDialogs: false,
         ),
       );
+      if (!ok) lastBioError = 'cancelled';
+      return ok;
+    } on PlatformException catch (e) {
+      lastBioError = e.code;
+      return false;
     } catch (_) {
+      lastBioError = 'error';
       return false;
     }
   }

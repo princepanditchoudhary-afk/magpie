@@ -245,7 +245,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     AppLock.enabled.addListener(_onEnabledChanged);
     if (_locked) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
+      Future<void>.delayed(const Duration(milliseconds: 350), _tryBiometric);
     }
   }
 
@@ -263,7 +263,12 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     }
     final ok = await AppLock.authenticateBiometric('Unlock VORTX');
     _bioBusy = false;
-    if (ok && mounted) setState(() => _locked = false);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _locked = false);
+    } else {
+      setState(() {});
+    }
   }
 
   void _faceDone(bool ok) {
@@ -304,7 +309,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
           !_locked &&
           DateTime.now().difference(t) >= _grace) {
         setState(() => _locked = true);
-        WidgetsBinding.instance.addPostFrameCallback((_) => _tryBiometric());
+        Future<void>.delayed(const Duration(milliseconds: 350), _tryBiometric);
       }
     }
   }
@@ -323,7 +328,9 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                 child: SafeArea(
                   child: PinEntryView(
                     title: 'Enter PIN',
-                    subtitle: 'Unlock VORTX',
+                    subtitle: AppLock.lastBioError == null
+                        ? 'Unlock VORTX'
+                        : 'Fingerprint: ${AppLock.lastBioError}',
                     onBiometric:
                         (AppLock.biometricEnabled.value || AppLock.faceIdEnabled.value)
                             ? _tryBiometric
