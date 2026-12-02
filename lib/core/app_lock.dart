@@ -12,6 +12,7 @@ class AppLock {
   static const int newPinLength = 6;
   static int pinLength = newPinLength;
   static const int _iters = 10000;
+  static const int _itersV3 = 50000;
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
   static const String _kPin = 'magpie_app_lock_pin_v1';
   static const String _kLen = 'magpie_app_lock_len_v1';
@@ -28,11 +29,12 @@ class AppLock {
       ValueNotifier<bool>(false);
   static final ValueNotifier<bool> faceIdEnabled = ValueNotifier<bool>(false);
 
-  static bool get _legacy => _pin != null && !_pin!.startsWith('v2\$');
+  static bool get _legacy =>
+      _pin != null && !_pin!.startsWith('v2\$') && !_pin!.startsWith('v3\$');
 
-  static String _hash(String pin, String salt) {
+  static String _hash(String pin, String salt, [int iters = _iters]) {
     List<int> d = utf8.encode('$salt:$pin');
-    for (var i = 0; i < _iters; i++) {
+    for (var i = 0; i < iters; i++) {
       d = sha256.convert(d).bytes;
     }
     return base64Url.encode(d);
@@ -41,7 +43,7 @@ class AppLock {
   static String _make(String pin) {
     final r = Random.secure();
     final salt = base64Url.encode(List<int>.generate(16, (_) => r.nextInt(256)));
-    return 'v2\$$salt\$${_hash(pin, salt)}';
+    return 'v3\$$salt\$${_hash(pin, salt, _itersV3)}';
   }
 
   static bool _same(String a, String b) {
@@ -58,7 +60,7 @@ class AppLock {
     if (_legacy) return _same(pin, _pin!);
     final p = _pin!.split('\$');
     if (p.length != 3) return false;
-    return _same(_hash(pin, p[1]), p[2]);
+    return _same(_hash(pin, p[1], p[0] == 'v3' ? _itersV3 : _iters), p[2]);
   }
 
   static Future<String?> _readRetry(String key) async {
@@ -130,7 +132,7 @@ class AppLock {
     if (_pin == null) return false;
     if (lockSecondsLeft() > 0) return false;
     if (_check(pin)) {
-      if (_legacy) {
+      if (_legacy || !_pin!.startsWith('v3\$')) {
         final made = _make(pin);
         _pin = made;
         pinLength = pin.length;
