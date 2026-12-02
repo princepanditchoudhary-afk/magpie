@@ -506,8 +506,8 @@ class _HomeScreenState extends State<HomeScreen> {
         : (hour < 17 ? 'Good afternoon' : 'Good evening');
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 750),
-      curve: Curves.easeOutQuint,
+      duration: const Duration(milliseconds: 900),
+      curve: const Cubic(0.32, 0.72, 0.0, 1.0),
       builder: (context, t, child) => Opacity(
         opacity: t.clamp(0.0, 1.0),
         child: Transform.translate(

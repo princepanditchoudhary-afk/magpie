@@ -438,8 +438,8 @@ class _AnimatedBalanceText extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: balance),
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.easeOutCubic,
+      duration: const Duration(milliseconds: 1400),
+      curve: const Cubic(0.32, 0.72, 0.0, 1.0),
       builder: (context, value, _) {
         return Text(
           formatCurrency(value),
