@@ -4,12 +4,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppExtras {
   static int autoLockSecs = -1;
   static bool haptics = false;
+  static bool alerts = true;
 
   static Future<void> load() async {
     try {
       final p = await SharedPreferences.getInstance();
       autoLockSecs = p.getInt('vx_autolock_secs') ?? -1;
       haptics = p.getBool('vx_haptics') ?? false;
+      alerts = p.getBool('vx_alerts') ?? true;
     } catch (_) {}
   }
 
@@ -26,6 +28,14 @@ class AppExtras {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setBool('vx_haptics', v);
+    } catch (_) {}
+  }
+
+  static Future<void> setAlerts(bool v) async {
+    alerts = v;
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setBool('vx_alerts', v);
     } catch (_) {}
   }
 

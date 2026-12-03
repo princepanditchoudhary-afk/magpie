@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_text.dart';
+import '../core/app_extras.dart';
 import '../models/transaction_models.dart';
 import '../models/wallet_models.dart';
 
@@ -42,11 +43,22 @@ class VxNotifs {
     if (items.value.isEmpty) {
       items.value = [_next(), _next()];
     }
-    Future<void>.delayed(const Duration(seconds: 6), _fire);
-    _timer = Timer.periodic(const Duration(seconds: 45), (_) => _fire());
+    AppExtras.load();
+    _schedule(30);
+  }
+
+  static const List<int> _gaps = [150, 210, 180, 240, 195];
+  static int _g = 0;
+
+  static void _schedule(int secs) {
+    _timer = Timer(Duration(seconds: secs), () {
+      _fire();
+      _schedule(_gaps[_g++ % _gaps.length]);
+    });
   }
 
   static void _fire() {
+    if (!AppExtras.alerts) return;
     final n = _next();
     items.value = [n, ...items.value].take(50).toList();
     _show(n);
@@ -68,7 +80,7 @@ class VxNotifs {
             id: 'txn_alert_${DateTime.now().microsecondsSinceEpoch}',
             iconKey: inc ? 'income' : 'stock',
             title: n.title,
-            subtitle: 'Just now',
+            subtitle: _stamp(),
             amount: amt,
             type: inc ? ExpenseType.income : ExpenseType.expense,
             category: inc ? TxnCategory.income : TxnCategory.mutualFund,
@@ -118,6 +130,29 @@ class VxNotifs {
       });
     } catch (_) {}
   }
+}
+
+int _si = 0;
+
+DateTime _pickTime() {
+  const offs = [0, 1, 0, 2, 3, 1, 5, 0, 4, 2];
+  const hrs = [9, 14, 18, 11, 20, 8, 16, 13, 19, 10];
+  const mins = [5, 42, 18, 53, 27, 36, 11, 48, 22, 59];
+  final i = _si++ % offs.length;
+  final now = DateTime.now();
+  if (offs[i] == 0) {
+    return now.subtract(Duration(minutes: 10 + (i * 37) % 170));
+  }
+  final day = now.subtract(Duration(days: offs[i]));
+  return DateTime(day.year, day.month, day.day, hrs[i], mins[i]);
+}
+
+String _stamp() {
+  final d = _pickTime();
+  const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  final mm = d.minute.toString().padLeft(2, '0');
+  return '${d.day} ${m[d.month - 1]}, $h:$mm ${d.hour >= 12 ? 'PM' : 'AM'}';
 }
 
 String _ago(DateTime t) {

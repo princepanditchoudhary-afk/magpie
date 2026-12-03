@@ -64,6 +64,20 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
             const SizedBox(height: 24),
             Row(
               children: [
+                Expanded(child: Text('Demo alerts', style: AppText.bodyMedium())),
+                CupertinoSwitch(
+                  value: AppExtras.alerts,
+                  onChanged: (v) async {
+                    await AppExtras.setAlerts(v);
+                    AppExtras.tap();
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
                 Expanded(child: Text('Haptics', style: AppText.bodyMedium())),
                 CupertinoSwitch(
                   value: AppExtras.haptics,
