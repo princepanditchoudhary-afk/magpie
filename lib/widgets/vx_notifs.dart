@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/app_text.dart';
 import '../core/app_extras.dart';
+import '../core/system_notify.dart';
 import '../models/transaction_models.dart';
 import '../models/wallet_models.dart';
 
@@ -44,16 +46,16 @@ class VxNotifs {
       items.value = [_next(), _next()];
     }
     AppExtras.load();
+    SystemNotify.init();
     _schedule(30);
   }
 
-  static const List<int> _gaps = [150, 210, 180, 240, 195];
-  static int _g = 0;
+  static final Random _rnd = Random();
 
   static void _schedule(int secs) {
     _timer = Timer(Duration(seconds: secs), () {
       _fire();
-      _schedule(_gaps[_g++ % _gaps.length]);
+      _schedule(90 + _rnd.nextInt(211));
     });
   }
 
@@ -91,44 +93,15 @@ class VxNotifs {
     } catch (_) {}
   }
 
+  static void push(IconData icon, String kind, String title, String body) {
+    final n = VxNotif(icon, kind, title, body);
+    items.value = [n, ...items.value].take(50).toList();
+    if (AppExtras.alerts) _show(n);
+  }
+
   static void _show(VxNotif n) {
-    final o = _overlay;
-    if (o == null) return;
-    try {
-      late OverlayEntry e;
-      e = OverlayEntry(
-        builder: (ctx) => Positioned(
-          top: MediaQuery.of(ctx).padding.top + 8,
-          left: 12,
-          right: 12,
-          child: Material(
-            color: Colors.transparent,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 600),
-              curve: const Cubic(0.32, 0.72, 0.0, 1.0),
-              builder: (c, t, child) => Transform.translate(
-                offset: Offset(0, (t - 1) * 120),
-                child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
-              ),
-              child: Dismissible(
-                key: ValueKey<int>(n.at.microsecondsSinceEpoch),
-                direction: DismissDirection.up,
-                onDismissed: (_) {
-                  if (e.mounted) e.remove();
-                },
-                child: NotifCard(n),
-              ),
-            ),
-          ),
-        ),
-      );
-      o.insert(e);
-      HapticFeedback.mediumImpact();
-      Timer(const Duration(seconds: 5), () {
-        if (e.mounted) e.remove();
-      });
-    } catch (_) {}
+    SystemNotify.show(n.title, n.body);
+    HapticFeedback.mediumImpact();
   }
 }
 
@@ -280,7 +253,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   Padding(padding: const EdgeInsets.only(bottom: 10), child: NotifCard(n)),
                 const SizedBox(height: 8),
                 Center(
-                  child: Text('Simulated demo alerts, delivered over time',
+                  child: Text('Alerts arrive over time',
                       style: AppText.caption().copyWith(fontSize: 12)),
                 ),
               ],
@@ -291,3 +264,4 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 }
+

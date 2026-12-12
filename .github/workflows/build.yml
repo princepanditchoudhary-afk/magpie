@@ -118,6 +118,24 @@ jobs:
             exit 1
           fi
 
+      - name: Enable notifications support
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q android.permission.POST_NOTIFICATIONS $MANIFEST || \
+            sed -i '0,/<application/s|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application|' $MANIFEST
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i '0,/compileOptions {/s|compileOptions {|compileOptions {\n        isCoreLibraryDesugaringEnabled = true|' android/app/build.gradle.kts
+            printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i '0,/compileOptions {/s|compileOptions {|compileOptions {\n        coreLibraryDesugaringEnabled true|' android/app/build.gradle
+            printf '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n' >> android/app/build.gradle
+          else
+            echo "no app gradle file found"
+            exit 1
+          fi
+          grep -n "esugar" android/app/build.gradle*
+          grep -n "uses-permission" $MANIFEST
+
       - name: Restore signing key
         run: |
           mkdir -p ~/.android

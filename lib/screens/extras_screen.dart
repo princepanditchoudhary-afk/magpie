@@ -64,7 +64,7 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
             const SizedBox(height: 24),
             Row(
               children: [
-                Expanded(child: Text('Demo alerts', style: AppText.bodyMedium())),
+                Expanded(child: Text('Alerts', style: AppText.bodyMedium())),
                 CupertinoSwitch(
                   value: AppExtras.alerts,
                   onChanged: (v) async {

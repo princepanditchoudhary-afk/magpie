@@ -7,6 +7,7 @@ import '../widgets/app_lifecycle_saver.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../widgets/success_check.dart';
+import '../widgets/receipt_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_colors.dart';
@@ -267,7 +268,19 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
     HapticFeedback.mediumImpact();
-    showSuccessCheck(context, r.message);
+    showReceipt(context, r.txn, r.message);
+    if (r.txn.type != ExpenseType.pendingRequest) {
+      final inc = r.txn.type == ExpenseType.income;
+      final kind = r.txn.category == TxnCategory.crypto ? 'Crypto' : 'Payments';
+      Future<void>.delayed(const Duration(milliseconds: 1000), () {
+        VxNotifs.push(
+          inc ? Icons.south_west_rounded : Icons.north_east_rounded,
+          kind,
+          inc ? 'Money received' : 'Payment sent',
+          r.message,
+        );
+      });
+    }
   }
 
   void _openSend() {

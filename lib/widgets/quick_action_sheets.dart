@@ -5,6 +5,8 @@ import '../core/app_text.dart';
 import '../models/transaction_models.dart';
 import '../models/wallet_models.dart';
 import 'press_scale.dart';
+import '../screens/converter_screen.dart';
+import '../screens/scan_screen.dart';
 
 class QuickTxnResult {
   final Txn txn;
@@ -309,6 +311,13 @@ class _MoneySheetState extends State<_MoneySheet> {
   String _currency = 'USD';
   String _source = 'Bank';
   String? _cardId;
+  bool _crypto = false;
+  String _coin = 'USDT';
+  static const Map<String, double> _px = {
+    'USDT': 1.0,
+    'BTC': 97000.0,
+    'ETH': 3400.0,
+  };
 
   @override
   void initState() {
@@ -322,6 +331,26 @@ class _MoneySheetState extends State<_MoneySheet> {
     _amount.dispose();
     _note.dispose();
     super.dispose();
+  }
+
+  double get _coinQty {
+    if (_value <= 0) return 0;
+    final usd = _currency == 'USD' ? _value : _value / 85.0;
+    return usd / _px[_coin]!;
+  }
+
+  String get _coinText =>
+      '${_coinQty.toStringAsFixed(_coin == 'USDT' ? 2 : 6)} $_coin';
+
+  String _shortId(String v) => v.length <= 12
+      ? v
+      : '${v.substring(0, 6)}...${v.substring(v.length - 4)}';
+
+  Future<void> _scan() async {
+    final r = await Navigator.of(context).push<String>(
+        MaterialPageRoute<String>(builder: (_) => const ScanScreen()));
+    if (!mounted) return;
+    if (r != null) setState(() => _name.text = r);
   }
 
   bool get _isSend => widget.mode == _MoneyMode.send;
@@ -370,22 +399,24 @@ class _MoneySheetState extends State<_MoneySheet> {
       if (card == null) return;
       final txn = Txn(
         id: id,
-        iconKey: 'receipt',
-        title: 'Sent to $name',
+        iconKey: _crypto ? 'crypto' : 'receipt',
+        title: _crypto ? 'Sent $_coin to ${_shortId(name)}' : 'Sent to $name',
         subtitle: now,
         amount: amt,
         type: ExpenseType.expense,
-        category: TxnCategory.bill,
+        category: _crypto ? TxnCategory.crypto : TxnCategory.bill,
         cardLabel: maskedCard(card.brand, card.lastFour),
         currency: _currency,
-        note: note,
+        note: _crypto ? '$_coinText to $name' : note,
       );
       Navigator.of(context).pop();
       widget.onDone(QuickTxnResult(
         txn: txn,
         cardId: card.id,
         balanceDelta: usd ? -amt : 0,
-        message: 'Sent $money to $name',
+        message: _crypto
+            ? 'Sent $_coinText to ${_shortId(name)}'
+            : 'Sent $money to $name',
       ));
     } else if (_isTopUp) {
       if (card == null) return;
@@ -417,15 +448,15 @@ class _MoneySheetState extends State<_MoneySheet> {
       if (ok != true || !mounted) return;
       final txn = Txn(
         id: id,
-        iconKey: 'broker',
-        title: 'Wallet TopUp',
+        iconKey: _source == 'Crypto' ? 'crypto' : 'broker',
+        title: _source == 'Crypto' ? 'Received $_coin' : 'Wallet TopUp',
         subtitle: now,
         amount: amt,
         type: ExpenseType.income,
-        category: TxnCategory.income,
+        category: _source == 'Crypto' ? TxnCategory.crypto : TxnCategory.income,
         cardLabel: label,
         currency: _currency,
-        note: 'Via $_source',
+        note: _source == 'Crypto' ? 'Via Crypto ($_coinText)' : 'Via $_source',
       );
       Navigator.of(context).pop();
       widget.onDone(QuickTxnResult(
@@ -502,13 +533,37 @@ class _MoneySheetState extends State<_MoneySheet> {
             _banner(banner),
             const SizedBox(height: 18),
           ],
+          if (_isSend) ...[
+            _label('Send via'),
+            Row(children: [
+              _pill('Bank', !_crypto, () => setState(() => _crypto = false)),
+              _pill('Crypto', _crypto, () => setState(() => _crypto = true)),
+            ]),
+            const SizedBox(height: 16),
+          ],
           if (_needsName) ...[
-            _label(nameLabel),
+            _label(_isSend && _crypto ? 'Wallet ID' : nameLabel),
             _input(
               controller: _name,
-              hint: 'e.g. Alex Rivera',
-              cap: TextCapitalization.words,
+              hint: _isSend && _crypto ? 'Paste any wallet ID' : 'e.g. Alex Rivera',
+              cap: _isSend && _crypto
+                  ? TextCapitalization.none
+                  : TextCapitalization.words,
               onChanged: (_) => setState(() {}),
+            ),
+            if (_isSend && _crypto) ...[
+              const SizedBox(height: 8),
+              Row(children: [_pill('Scan QR', false, _scan)]),
+            ],
+            const SizedBox(height: 16),
+          ],
+          if ((_isSend && _crypto) || (_isTopUp && _source == 'Crypto')) ...[
+            _label('Coin'),
+            Row(
+              children: ['USDT', 'BTC', 'ETH']
+                  .map((c) =>
+                      _pill(c, _coin == c, () => setState(() => _coin = c)))
+                  .toList(),
             ),
             const SizedBox(height: 16),
           ],
@@ -534,6 +589,11 @@ class _MoneySheetState extends State<_MoneySheet> {
                   () => setState(() => _currency = 'INR')),
             ],
           ),
+          if (((_isSend && _crypto) || (_isTopUp && _source == 'Crypto')) &&
+              _value > 0) ...[
+            const SizedBox(height: 8),
+            Text('About $_coinText', style: AppText.caption()),
+          ],
           if (err != null) ...[
             const SizedBox(height: 8),
             Text(err, style: AppText.caption(color: AppColors.badgeRed)),
@@ -566,7 +626,7 @@ class _MoneySheetState extends State<_MoneySheet> {
           if (_isTopUp) ...[
             _label('Funding source'),
             Row(
-              children: ['Bank', 'UPI', 'Cash']
+              children: ['Bank', 'UPI', 'Cash', 'Crypto']
                   .map((s) => _pill(s, _source == s,
                       () => setState(() => _source = s)))
                   .toList(),
@@ -609,13 +669,19 @@ class _MoreSheet extends StatelessWidget {
   });
 
   Widget _tile(BuildContext context, IconData icon, String label, String sub,
-      VoidCallback action) {
+      VoidCallback action, {Widget? page}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: PressScale(
         onTap: () {
-          Navigator.of(context).pop();
-          action();
+          final nav = Navigator.of(context);
+          nav.pop();
+          final pg = page;
+          if (pg != null) {
+            nav.push(MaterialPageRoute<void>(builder: (_) => pg));
+          } else {
+            action();
+          }
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -672,6 +738,9 @@ class _MoreSheet extends StatelessWidget {
               'Browse, filter and edit', onAllTransactions),
           _tile(context, Icons.key_rounded, 'Seed Vault',
               'Keep your seed code and password', onSeedVault),
+          _tile(context, Icons.currency_exchange_rounded, 'Converter',
+              'Rupees and dollars calculator', () {},
+              page: const ConverterScreen()),
           _tile(context, Icons.settings_outlined, 'Settings',
               'Profile and preferences', onSettings),
         ],
