@@ -1,6 +1,10 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:gal/gal.dart';
 import '../core/app_colors.dart';
 import '../core/app_text.dart';
+import '../core/secure_flag.dart';
 import '../models/transaction_models.dart';
 import '../models/wallet_models.dart';
 
@@ -30,11 +34,32 @@ Future<void> showReceipt(BuildContext context, Txn t, String message) {
   );
 }
 
-class _Receipt extends StatelessWidget {
+class _Receipt extends StatefulWidget {
   final Txn t;
   final String message;
   const _Receipt({required this.t, required this.message});
+  @override
+  State<_Receipt> createState() => _ReceiptState();
+}
 
+class _ReceiptState extends State<_Receipt> {
+  final GlobalKey _shot = GlobalKey();
+  bool _busy = false;
+  String? _status;
+
+  @override
+  void initState() {
+    super.initState();
+    SecureFlag.set(false);
+  }
+
+  @override
+  void dispose() {
+    SecureFlag.set(true);
+    super.dispose();
+  }
+
+  Txn get t => widget.t;
   bool get _pending => t.type == ExpenseType.pendingRequest;
   bool get _income => t.type == ExpenseType.income;
 
@@ -42,6 +67,29 @@ class _Receipt extends StatelessWidget {
     final d = t.id.replaceAll(RegExp(r'[^0-9]'), '');
     final tail = d.length > 12 ? d.substring(d.length - 12) : d;
     return 'VX$tail';
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _status = null;
+    });
+    try {
+      final ro = _shot.currentContext?.findRenderObject();
+      if (ro is! RenderRepaintBoundary) throw StateError('no boundary');
+      final img = await ro.toImage(pixelRatio: 3.0);
+      final bd = await img.toByteData(format: ui.ImageByteFormat.png);
+      if (bd == null) throw StateError('no bytes');
+      if (!await Gal.hasAccess()) {
+        await Gal.requestAccess();
+      }
+      await Gal.putImageBytes(bd.buffer.asUint8List());
+      if (mounted) setState(() => _status = 'Saved to your gallery');
+    } catch (_) {
+      if (mounted) setState(() => _status = 'Could not save the image');
+    }
+    if (mounted) setState(() => _busy = false);
   }
 
   Widget _dash() => Padding(
@@ -74,6 +122,23 @@ class _Receipt extends StatelessWidget {
         ),
       );
 
+  Widget _btn(String label, bool dark, VoidCallback? onTap) =>
+      GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 50,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xFF111111) : AppColors.surface,
+            border: dark ? null : Border.all(color: AppColors.divider),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(label,
+              style: AppText.bodyMedium(
+                  color: dark ? Colors.white : AppColors.textPrimary)),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final sign = _pending ? '' : (_income ? '+' : '-');
@@ -84,7 +149,6 @@ class _Receipt extends StatelessWidget {
         type: MaterialType.transparency,
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 22),
-          padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(28),
@@ -95,56 +159,86 @@ class _Receipt extends StatelessWidget {
                   offset: Offset(0, 16)),
             ],
           ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0, end: 1),
-                  duration: const Duration(milliseconds: 700),
-                  curve: Curves.easeOutBack,
-                  builder: (_, v, child) => Transform.scale(
-                      scale: v.clamp(0.0, 1.2).toDouble(), child: child),
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                    child: Icon(
-                        _pending ? Icons.schedule_rounded : Icons.check_rounded,
-                        color: Colors.white,
-                        size: 36),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(status, style: AppText.titleSmall(color: color)),
-                const SizedBox(height: 6),
-                Text('$sign${formatMoney(t.amount, t.currency)}',
-                    style: AppText.titleMedium().copyWith(fontSize: 32)),
-                const SizedBox(height: 4),
-                Text(message,
-                    textAlign: TextAlign.center, style: AppText.caption()),
-                _dash(),
-                _row('Type', _pending ? 'Request' : (_income ? 'Received' : 'Sent')),
-                _row(_income ? 'From' : 'To', t.title),
-                if (t.note.isNotEmpty) _row('Details', t.note),
-                _row('Card', t.cardLabel),
-                _row('Date and time', t.subtitle),
-                _row('Reference', _refId),
-                _dash(),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    height: 50,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF111111),
-                      borderRadius: BorderRadius.circular(16),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RepaintBoundary(
+                    key: _shot,
+                    child: Container(
+                      color: AppColors.surface,
+                      padding: const EdgeInsets.fromLTRB(22, 26, 22, 6),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: 1),
+                            duration: const Duration(milliseconds: 700),
+                            curve: Curves.easeOutBack,
+                            builder: (_, v, child) => Transform.scale(
+                                scale: v.clamp(0.0, 1.2).toDouble(),
+                                child: child),
+                            child: Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                  color: color, shape: BoxShape.circle),
+                              child: Icon(
+                                  _pending
+                                      ? Icons.schedule_rounded
+                                      : Icons.check_rounded,
+                                  color: Colors.white,
+                                  size: 36),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(status, style: AppText.titleSmall(color: color)),
+                          const SizedBox(height: 6),
+                          Text('$sign${formatMoney(t.amount, t.currency)}',
+                              style: AppText.titleMedium().copyWith(fontSize: 32)),
+                          const SizedBox(height: 4),
+                          Text(widget.message,
+                              textAlign: TextAlign.center,
+                              style: AppText.caption()),
+                          _dash(),
+                          _row('Type',
+                              _pending ? 'Request' : (_income ? 'Received' : 'Sent')),
+                          _row('Transaction', t.title),
+                          if (t.note.isNotEmpty) _row('Details', t.note),
+                          _row('Card', t.cardLabel),
+                          _row('Date and time', t.subtitle),
+                          _row('Reference', _refId),
+                          const SizedBox(height: 4),
+                        ],
+                      ),
                     ),
-                    child: Text('Done',
-                        style: AppText.bodyMedium(color: Colors.white)),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 4, 22, 20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_status != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Text(_status!, style: AppText.caption()),
+                          ),
+                        Row(children: [
+                          Expanded(
+                              child: _btn(_busy ? 'Saving...' : 'Save image',
+                                  false, _busy ? null : _save)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                              child: _btn('Done', true,
+                                  () => Navigator.of(context).pop())),
+                        ]),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

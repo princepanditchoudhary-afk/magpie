@@ -101,7 +101,7 @@ jobs:
           KT=$(find android/app/src/main -name 'MainActivity.kt' | head -n 1)
           test -n "$KT"
           PKG=$(grep -m1 '^package ' "$KT")
-          printf '%s\n\nimport android.os.Bundle\nimport android.view.WindowManager\nimport io.flutter.embedding.android.FlutterFragmentActivity\n\nclass MainActivity : FlutterFragmentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        window.setFlags(\n            WindowManager.LayoutParams.FLAG_SECURE,\n            WindowManager.LayoutParams.FLAG_SECURE\n        )\n        super.onCreate(savedInstanceState)\n    }\n}\n' "$PKG" > "$KT"
+          printf '%s\n\nimport android.os.Bundle\nimport android.view.WindowManager\nimport io.flutter.embedding.android.FlutterFragmentActivity\nimport io.flutter.embedding.engine.FlutterEngine\nimport io.flutter.plugin.common.MethodChannel\n\nclass MainActivity : FlutterFragmentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        window.setFlags(\n            WindowManager.LayoutParams.FLAG_SECURE,\n            WindowManager.LayoutParams.FLAG_SECURE\n        )\n        super.onCreate(savedInstanceState)\n    }\n\n    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {\n        super.configureFlutterEngine(flutterEngine)\n        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vortx/secure").setMethodCallHandler { call, result ->\n            if (call.method == "setSecure") {\n                val on = call.argument<Boolean>("on") ?: true\n                runOnUiThread {\n                    if (on) {\n                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)\n                    } else {\n                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)\n                    }\n                }\n                result.success(null)\n            } else {\n                result.notImplemented()\n            }\n        }\n    }\n}\n' "$PKG" > "$KT"
           cat "$KT"
           grep -n "application" $MANIFEST
 
@@ -134,6 +134,13 @@ jobs:
             exit 1
           fi
           grep -n "esugar" android/app/build.gradle*
+          grep -n "uses-permission" $MANIFEST
+
+      - name: Allow saving images
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q WRITE_EXTERNAL_STORAGE $MANIFEST || \
+            sed -i '0,/<application/s|<application|<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>\n    <application|' $MANIFEST
           grep -n "uses-permission" $MANIFEST
 
       - name: Restore signing key
