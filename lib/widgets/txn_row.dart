@@ -52,6 +52,7 @@ IconData txnIconFor(String key, TxnCategory cat, ExpenseType type) {
     case 'request':
       return Icons.schedule_outlined;
   }
+  if (cat == TxnCategory.magpiePay) return Icons.contactless_outlined;
   if (cat == TxnCategory.crypto) return Icons.currency_bitcoin;
   if (cat == TxnCategory.stock || cat == TxnCategory.usStock) {
     return Icons.show_chart_rounded;

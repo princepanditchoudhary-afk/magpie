@@ -12,6 +12,7 @@ enum TxnCategory {
   fno,
   commodity,
   subscription,
+  magpiePay,
 }
 
 String categoryLabel(TxnCategory c) {
@@ -38,6 +39,8 @@ String categoryLabel(TxnCategory c) {
       return 'Commodities';
     case TxnCategory.subscription:
       return 'Subscriptions';
+    case TxnCategory.magpiePay:
+      return 'Magpie Pay';
   }
 }
 
@@ -62,6 +65,8 @@ String defaultIconFor(TxnCategory c) {
       return 'gold';
     case TxnCategory.subscription:
       return 'sub';
+    case TxnCategory.magpiePay:
+      return 'receipt';
   }
 }
 
