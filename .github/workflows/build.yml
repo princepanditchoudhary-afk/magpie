@@ -2,7 +2,7 @@ name: VORTX APK Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, magpie-pay]
   pull_request:
     branches: [main]
 
