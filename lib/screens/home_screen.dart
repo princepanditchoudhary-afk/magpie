@@ -28,6 +28,7 @@ import '../widgets/floating_nav_bar.dart';
 import 'stats_screen.dart';
 import '../core/app_settings.dart';
 import '../widgets/loading_sheet.dart';
+import '../magpie_pay/pay_sheet.dart';
 import '../widgets/image_source_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -281,6 +282,24 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       });
     }
+  }
+
+  void _openMagpiePay() {
+    HapticFeedback.selectionClick();
+    showMagpiePay(context,
+        cards: List.of(_mutableCards), onPaid: _recordMagpiePay);
+  }
+
+  void _recordMagpiePay(Txn t, String cardId, double amount) {
+    setState(() {
+      _txns.insert(0, t);
+      final i = _mutableCards.indexWhere((c) => c.id == cardId);
+      if (i != -1) {
+        _mutableCards[i] = _mutableCards[i]
+            .copyWith(balance: _mutableCards[i].balance - amount);
+      }
+    });
+    _flushSave();
   }
 
   void _openSend() {
@@ -561,6 +580,21 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(width: 12),
+          GestureDetector(
+            onTap: _openMagpiePay,
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+                boxShadow: AppColors.softShadow,
+              ),
+              child: const Icon(Icons.contactless_outlined,
+                  size: 23, color: AppColors.textPrimary),
+            ),
+          ),
+          const SizedBox(width: 10),
           Stack(
             children: [
               GestureDetector(
